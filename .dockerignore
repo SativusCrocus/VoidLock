@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel/
+*.log
+*.pem
+*.key
+*.zip
+.grok/
+.git
+showcase

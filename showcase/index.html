@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>VoidLock • Housing placement desk</title
+  ><link rel="icon" href="mark.svg" /><link rel="stylesheet" href="style.css" />
+  <script defer src="desk.js"></script>
+  <header>
+    <nav>
+      <a class="brand" href="./"><img src="mark.svg" alt="" />VoidLock</a
+      ><a href="#desk">Placement desk</a><a href="#flow">Architecture</a
+      ><a class="right" href="https://github.com/SativusCrocus/VoidLock"
+        >GitHub ↗</a
+      >
+    </nav>
+  </header>
+  <main>
+    <div id="hero">
+      <div>
+        <small>UK HOUSING　 /　 PLACEMENT NETWORK</small>
+        <h1>Find a space.<br /><em>Hold it for 30 minutes.</em></h1>
+        <p>
+          Match an agency’s requirements to available accommodation. The
+          provider confirms before you get their contact details.
+        </p>
+        <div class="actions">
+          <a class="primary" href="#desk">Try the demo　↓</a
+          ><button id="film">▷　Product film　·　0:50</button>
+        </div>
+      </div>
+      <img
+        src="district.svg"
+        alt="Illustrated neighbourhood with one home marked"
+      />
+    </div>
+    <section id="desk">
+      <div class="heading">
+        <div>
+          <small>INTERACTIVE DEMO　 /　 FICTIONAL DATA</small>
+          <h2>Placement desk</h2>
+        </div>
+        <button id="walk">▷　Watch walkthrough</button>
+      </div>
+      <div class="panel">
+        <div class="tabs">
+          <button id="agency">Agency</button
+          ><button id="provider">Provider</button
+          ><button id="reset" class="right">↺　Reset</button>
+        </div>
+        <div class="grid">
+          <aside>
+            <small>01　 SEARCH CRITERIA</small>
+            <label
+              >Maximum nightly rate<select id="budget">
+                <option value="100">Any rate</option>
+                <option value="45">£45 per night</option>
+                <option value="65">£65 per night</option>
+              </select></label
+            >
+            <label
+              >Exclude district<select id="exclude">
+                <option value="">None</option>
+                <option>LS1</option>
+                <option>BD1</option>
+                <option>LS6</option>
+                <option>HX1</option>
+              </select></label
+            ><label
+              ><input id="access" type="checkbox" /> Wheelchair access</label
+            ><label><input id="pets" type="checkbox" /> Pets allowed</label>
+          </aside>
+          <article aria-live="polite"></article>
+        </div>
+      </div>
+      <p class="note">
+        This simulation runs in your browser. No rooms are reserved. The private
+        workspace requires an invitation.
+      </p>
+    </section>
+    <section id="flow">
+      <small>PRIVATE WORKSPACE　 /　 ARCHITECTURE</small>
+      <h2>How a hold works</h2>
+      <img
+        src="flow.svg"
+        alt="Agency filters listings. PostgreSQL reserves one unit. Provider approval reveals contact. Expired or released holds return the unit."
+      />
+      <details>
+        <summary>Where does the data go?</summary>
+        <p>
+          Next.js checks the signed session and organisation on the server.
+          PostgreSQL filters out excluded districts and unavailable units. The
+          agency uses an opaque reference and keeps the person’s details in its
+          own case system. Unconfirmed holds expire after 30 minutes. The
+          service restores capacity on the next check or scheduled sweep.
+        </p>
+      </details>
+    </section>
+    <footer>
+      VoidLock　 /　 Housing placement tools <a href="#">Back to top ↑</a>
+    </footer>
+  </main>
+  <dialog>
+    <form method="dialog"><button>Close　×</button></form>
+    <video controls playsinline></video>
+  </dialog>
+</html>
