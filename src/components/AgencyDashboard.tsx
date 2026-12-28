@@ -108,20 +108,27 @@ export function AgencyDashboard() {
       },
     };
 
-    const res = await fetch("/api/agency/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    if (requestId !== generation.current) return;
-    setSearching(false);
+    try {
+      const res = await fetch("/api/agency/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (requestId !== generation.current) return;
+      setSearching(false);
 
-    if (!res.ok) {
-      setError(data.error ?? "Search failed");
-      return;
+      if (!res.ok) {
+        setError(data.error ?? "Search failed");
+        return;
+      }
+      setResults(data.results ?? []);
+    } catch {
+      if (requestId === generation.current) {
+        setSearching(false);
+        setError("Search unavailable. Refresh the results or sign in again.");
+      }
     }
-    setResults(data.results ?? []);
   }, [
     tier,
     ratePeriod,
@@ -163,22 +170,27 @@ export function AgencyDashboard() {
     setLocking(true);
     setError(null);
 
-    const res = await fetch("/api/agency/holds", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        inventoryId: lockingListing.id,
-        externalCaseRef: caseRef.trim(),
-      }),
-    });
-    const data = await res.json();
-    setLocking(false);
+    try {
+      const res = await fetch("/api/agency/holds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          inventoryId: lockingListing.id,
+          externalCaseRef: caseRef.trim(),
+        }),
+      });
+      const data = await res.json();
+      setLocking(false);
 
-    if (!res.ok) {
-      setError(data.error ?? "Could not lock unit");
+      if (!res.ok) {
+        setError(data.error ?? "Could not lock unit");
+        return;
+      }
+    } catch {
+      setLocking(false);
+      setError("Connection lost. Check My Holds before trying again.");
       return;
     }
-
     setLockingListing(null);
     setCaseRef("");
     await Promise.all([runSearch(), loadHolds()]);
@@ -543,6 +555,11 @@ export function AgencyDashboard() {
               </strong>
             </p>
 
+            {error && (
+              <p role="alert" className="mt-3 text-red-300">
+                {error}
+              </p>
+            )}
             <form onSubmit={handleConfirmLock} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase text-neutral-300">
@@ -552,6 +569,7 @@ export function AgencyDashboard() {
                   type="text"
                   required
                   autoFocus
+                  minLength={6}
                   maxLength={64}
                   placeholder="e.g. MCR-2026-0842"
                   value={caseRef}

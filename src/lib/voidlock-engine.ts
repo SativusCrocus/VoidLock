@@ -200,11 +200,18 @@ export async function placeAtomicHold(
           updated_at = NOW()
       WHERE id = ${params.inventoryId}
         AND available_units > 0
+        AND NOT EXISTS (
+          SELECT 1 FROM holds h
+          WHERE h.inventory_id=inventory.id
+            AND h.agency_org_id=${params.agencyOrgId}
+            AND h.external_case_ref=${params.externalCaseRef}
+            AND h.status='HELD'
+        )
       RETURNING id, available_units
     `);
 
     if (decRes.rows.length === 0) {
-      throw new HoldConflictError("No available units remaining.");
+      throw new HoldConflictError("Check your holds. This case may already have a hold on the listing.");
     }
 
     const [createdHold] = await tx

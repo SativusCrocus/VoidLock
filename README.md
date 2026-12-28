@@ -6,7 +6,7 @@
 
 **A placement desk for housing agencies and accommodation providers**
 
-[Try the interactive demo](https://voidlock.vercel.app/#desk)　·　[Product film · 50s](https://voidlock.vercel.app/film.mp4)　·　[Guided walkthrough · 50s](https://voidlock.vercel.app/walk.mp4)
+[Try the interactive demo](https://voidlock-rho.vercel.app/#desk)　·　[Product film · 50s](https://voidlock-rho.vercel.app/film.mp4)　·　[Guided walkthrough · 50s](https://voidlock-rho.vercel.app/walk.mp4)
 
 <img src="showcase/district.svg" width="500" alt="Illustrated housing district with a single marked unit">
 
@@ -59,7 +59,7 @@ Open [localhost:3000](http://localhost:3000). Use the generated SEED_PASSWORD wi
 | Agency | caseworker@example.invalid, placements@example.invalid |
 | Provider | ops@example.invalid, manager@example.invalid |
 
-The eight unit tests run with `npm test`. The opt-in ninth test needs a freshly seeded, disposable PostgreSQL database. It races 12 requests for one unit and checks ownership, expiry and capacity restoration. Run `node scripts/smoke.mjs` against a fresh local server with the same SEED_PASSWORD to exercise the API. It creates a hold, user and invitation. Never run it on partner data.
+The eight unit tests run with `npm test`. The opt-in ninth test needs a freshly seeded, disposable PostgreSQL database. It races 12 requests for one unit and checks ownership, expiry and capacity restoration. Run `node scripts/smoke.mjs` against a fresh local server with the same SEED_PASSWORD to exercise the API. It creates a hold, checks that a duplicate request is rejected, and creates a user by redeeming an invitation. Never run it on partner data.
 
 ## Deployment
 
@@ -69,8 +69,7 @@ The eight unit tests run with `npm test`. The opt-in ninth test needs a freshly 
 
 ```bash
 npm ci
-npm run db:generate
-# Inspect generated SQL before applying to the new database.
+# Review drizzle/0000_placement_desk.sql
 npx drizzle-kit migrate
 # Inject ADMIN_EMAIL, ADMIN_PHONE and ADMIN_PASSWORD (16+ characters) once.
 node --import tsx src/db/bootstrap.ts

@@ -42,6 +42,12 @@ const [result] = await call(
   { inventoryId: id, externalCaseRef: "TEST-2251" },
   201,
 );
+await call(
+  "agency/holds",
+  a,
+  { inventoryId: id, externalCaseRef: "TEST-2251" },
+  409,
+);
 const list = async (c) => (await call("agency/holds", c))[0].holds;
 assert.equal((await list(a))[0].providerContactEmail, null);
 assert.equal((await list(other)).length, 0);
