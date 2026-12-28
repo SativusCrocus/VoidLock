@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -18,6 +19,7 @@ interface AnonymizedResult {
   ratePence: number;
   ratePeriod: "NIGHTLY" | "MONTHLY";
   acceptsLha: boolean;
+  acceptsCouncilGuarantee: boolean;
   requiresCouncilGuarantee: boolean;
   constraints: InventoryConstraints;
 }
@@ -58,6 +60,8 @@ export function AgencyDashboard() {
   const [ratePeriod, setRatePeriod] = useState<string>("");
   const [maxBudgetGbp, setMaxBudgetGbp] = useState<string>("");
   const [exclusionInput, setExclusionInput] = useState<string>("");
+  const [acceptsCouncilGuaranteeOnly, setAcceptsCouncilGuaranteeOnly] =
+    useState(false);
   const [acceptsLhaOnly, setAcceptsLhaOnly] = useState(false);
   const [noGuaranteeRequired, setNoGuaranteeRequired] = useState(false);
   const [singleSex, setSingleSex] = useState<string>("NONE");
@@ -80,24 +84,20 @@ export function AgencyDashboard() {
   const [locking, setLocking] = useState(false);
 
   const generation = useRef(0);
-  const runSearch = useCallback(async () => {
-    setSearching(true);
-    const requestId = ++generation.current;
-    setResults([]);
-    setError(null);
-
+  const payload = useMemo(() => {
     const exclusionDistricts = exclusionInput
       .split(",")
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean);
 
-    const payload = {
+    return {
       tier: tier || undefined,
       ratePeriod: ratePeriod || undefined,
       maxBudgetPence: maxBudgetGbp
         ? Math.round(Number(maxBudgetGbp) * 100)
         : undefined,
-      exclusionDistricts,
+      exclusion_districts: [...new Set(exclusionDistricts)],
+      acceptsCouncilGuaranteeOnly,
       acceptsLhaOnly,
       noCouncilGuaranteeRequired: noGuaranteeRequired,
       requiredConstraints: {
@@ -107,6 +107,25 @@ export function AgencyDashboard() {
         ...(familySized ? { family_sized: true } : {}),
       },
     };
+  }, [
+    tier,
+    ratePeriod,
+    maxBudgetGbp,
+    exclusionInput,
+    acceptsCouncilGuaranteeOnly,
+    acceptsLhaOnly,
+    noGuaranteeRequired,
+    singleSex,
+    wheelchair,
+    pets,
+    familySized,
+  ]);
+
+  const runSearch = useCallback(async () => {
+    setSearching(true);
+    const requestId = ++generation.current;
+    setResults([]);
+    setError(null);
 
     try {
       const res = await fetch("/api/agency/search", {
@@ -129,19 +148,7 @@ export function AgencyDashboard() {
         setError("Search unavailable. Refresh the results or sign in again.");
       }
     }
-  }, [
-    tier,
-    ratePeriod,
-    maxBudgetGbp,
-    exclusionInput,
-    acceptsLhaOnly,
-    noGuaranteeRequired,
-    singleSex,
-    wheelchair,
-    pets,
-    familySized,
-  ]);
-
+  }, [payload]);
   const loadHolds = useCallback(async () => {
     const res = await fetch("/api/agency/holds", { cache: "no-store" });
     if (!res.ok) return;
@@ -176,6 +183,7 @@ export function AgencyDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           inventoryId: lockingListing.id,
+          filters: payload,
           externalCaseRef: caseRef.trim(),
         }),
       });
@@ -272,18 +280,28 @@ export function AgencyDashboard() {
           </div>
 
           <div>
-            <label className="block font-semibold uppercase text-red-300">
+            <label
+              htmlFor="excluded"
+              className="block font-semibold uppercase text-red-300"
+            >
               Exclusion Districts (Server-Enforced)
             </label>
             <input
               type="text"
+              id="excluded"
               placeholder="M14, M15, LS11"
               value={exclusionInput}
               onChange={(e) => setExclusionInput(e.target.value)}
               className="mt-1 w-full rounded border border-red-900 bg-neutral-950 px-2.5 py-2 font-mono uppercase text-white placeholder:text-neutral-600 focus:border-red-500 focus:outline-none"
             />
             <p className="mt-1 text-[10px] text-neutral-500">
-              Comma-separated UK outward codes excluded before results return.
+              Separate up to 50 districts with commas. Use outward codes only.
+            </p>
+            <p role="status" className="text-red-200 break-words">
+              {payload.exclusion_districts.length} selected{" "}
+              {payload.exclusion_districts
+                .filter((d) => /^[A-Z]{1,2}[0-9][0-9A-Z]?$/.test(d))
+                .join(" · ")}
             </p>
           </div>
 
@@ -297,8 +315,8 @@ export function AgencyDashboard() {
               className="mt-1 w-full rounded border border-neutral-700 bg-neutral-950 px-2.5 py-2 text-white"
             >
               <option value="NONE">Any</option>
-              <option value="FEMALE_ONLY">FEMALE_ONLY</option>
-              <option value="MALE_ONLY">MALE_ONLY</option>
+              <option value="FEMALE_ONLY">Female only</option>
+              <option value="MALE_ONLY">Male only</option>
             </select>
           </div>
 
@@ -333,7 +351,17 @@ export function AgencyDashboard() {
                 checked={acceptsLhaOnly}
                 onChange={(e) => setAcceptsLhaOnly(e.target.checked)}
               />
-              Must Accept LHA
+              Accepts LHA
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={acceptsCouncilGuaranteeOnly}
+                onChange={(e) =>
+                  setAcceptsCouncilGuaranteeOnly(e.target.checked)
+                }
+              />
+              Accepts council guarantee
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -409,14 +437,18 @@ export function AgencyDashboard() {
                           {item.acceptsLha ? "LHA" : "No LHA"} ·{" "}
                           {item.requiresCouncilGuarantee
                             ? "Guarantee Req."
-                            : "No Guarantee"}
+                            : item.acceptsCouncilGuarantee
+                              ? "Guarantee optional"
+                              : "Guarantee acceptance unconfirmed"}
                         </div>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1 font-mono text-[11px]">
                           {item.constraints.single_sex !== "NONE" && (
                             <span className="rounded border border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-neutral-200">
-                              {item.constraints.single_sex}
+                              {item.constraints.single_sex === "FEMALE_ONLY"
+                                ? "Female only"
+                                : "Male only"}
                             </span>
                           )}
                           {item.constraints.wheelchair_accessible && (

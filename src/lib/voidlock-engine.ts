@@ -25,6 +25,7 @@ export interface SearchFilters {
   maxBudgetPence?: number;
   exclusionDistricts: string[];
   acceptsLhaOnly: boolean;
+  acceptsCouncilGuaranteeOnly: boolean;
   noCouncilGuaranteeRequired: boolean;
   requiredConstraints: Partial<InventoryConstraints>;
 }
@@ -38,6 +39,7 @@ export interface AnonymizedListing {
   ratePence: number;
   ratePeriod: InventoryItem["ratePeriod"];
   acceptsLha: boolean;
+  acceptsCouncilGuarantee: boolean;
   requiresCouncilGuarantee: boolean;
   constraints: InventoryConstraints;
   updatedAt: Date;
@@ -91,7 +93,30 @@ export async function searchAvailableInventory(
 ): Promise<AnonymizedListing[]> {
   await expireStaleHolds(database);
 
+  return database
+    .select({
+      id: inventory.id,
+      tier: inventory.tier,
+      postcodeDistrict: inventory.postcodeDistrict,
+      availableUnits: inventory.availableUnits,
+      totalUnits: inventory.totalUnits,
+      ratePence: inventory.ratePence,
+      ratePeriod: inventory.ratePeriod,
+      acceptsLha: inventory.acceptsLha,
+      acceptsCouncilGuarantee: inventory.acceptsCouncilGuarantee,
+      requiresCouncilGuarantee: inventory.requiresCouncilGuarantee,
+      constraints: inventory.constraints,
+      updatedAt: inventory.updatedAt,
+    })
+    .from(inventory)
+    .innerJoin(organizations, eq(inventory.providerOrgId, organizations.id))
+    .where(and(...matchConditions(filters)))
+    .orderBy(asc(inventory.ratePence), asc(inventory.postcodeDistrict));
+}
+
+function matchConditions(filters: SearchFilters) {
   const conditions = [
+    eq(organizations.role, "PROVIDER"),
     eq(organizations.verified, true),
     gt(inventory.availableUnits, 0),
   ];
@@ -114,6 +139,8 @@ export async function searchAvailableInventory(
   if (filters.acceptsLhaOnly) {
     conditions.push(eq(inventory.acceptsLha, true));
   }
+  if (filters.acceptsCouncilGuaranteeOnly)
+    conditions.push(eq(inventory.acceptsCouncilGuarantee, true));
   if (filters.noCouncilGuaranteeRequired) {
     conditions.push(eq(inventory.requiresCouncilGuarantee, false));
   }
@@ -142,24 +169,7 @@ export async function searchAvailableInventory(
     );
   }
 
-  return database
-    .select({
-      id: inventory.id,
-      tier: inventory.tier,
-      postcodeDistrict: inventory.postcodeDistrict,
-      availableUnits: inventory.availableUnits,
-      totalUnits: inventory.totalUnits,
-      ratePence: inventory.ratePence,
-      ratePeriod: inventory.ratePeriod,
-      acceptsLha: inventory.acceptsLha,
-      requiresCouncilGuarantee: inventory.requiresCouncilGuarantee,
-      constraints: inventory.constraints,
-      updatedAt: inventory.updatedAt,
-    })
-    .from(inventory)
-    .innerJoin(organizations, eq(inventory.providerOrgId, organizations.id))
-    .where(and(...conditions))
-    .orderBy(asc(inventory.ratePence), asc(inventory.postcodeDistrict));
+  return conditions;
 }
 
 /**
@@ -172,6 +182,7 @@ export async function placeAtomicHold(
     inventoryId: string;
     agencyOrgId: string;
     externalCaseRef: string;
+    filters?: SearchFilters;
   },
 ): Promise<Hold> {
   return database.transaction(async (tx) => {
@@ -193,6 +204,24 @@ export async function placeAtomicHold(
       );
     }
 
+    // Recheck the submitted criteria while holding the inventory row lock.
+    if (params.filters) {
+      const eligible = await tx
+        .select({ id: inventory.id })
+        .from(inventory)
+        .innerJoin(organizations, eq(inventory.providerOrgId, organizations.id))
+        .where(
+          and(
+            eq(inventory.id, params.inventoryId),
+            ...matchConditions(params.filters),
+          ),
+        )
+        .limit(1);
+      if (!eligible.length)
+        throw new HoldConflictError(
+          "Listing does not match the current search. Refresh results.",
+        );
+    }
     // Conditional decrement guarded by available_units > 0
     const decRes = await tx.execute(sql`
       UPDATE inventory
@@ -211,7 +240,9 @@ export async function placeAtomicHold(
     `);
 
     if (decRes.rows.length === 0) {
-      throw new HoldConflictError("Check your holds. This case may already have a hold on the listing.");
+      throw new HoldConflictError(
+        "Check your holds. This case may already have a hold on the listing.",
+      );
     }
 
     const [createdHold] = await tx

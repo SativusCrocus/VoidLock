@@ -110,6 +110,9 @@ export const inventory = pgTable(
     ratePence: integer("rate_pence").notNull(),
     ratePeriod: ratePeriodEnum("rate_period").notNull(),
     acceptsLha: boolean("accepts_lha").notNull().default(false),
+    acceptsCouncilGuarantee: boolean("accepts_council_guarantee")
+      .notNull()
+      .default(false),
     requiresCouncilGuarantee: boolean("requires_council_guarantee")
       .notNull()
       .default(false),

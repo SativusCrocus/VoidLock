@@ -63,6 +63,7 @@ export const createInventorySchema = z
     ratePence: z.number().int().min(0).max(10_000_000),
     ratePeriod: z.enum(["NIGHTLY", "MONTHLY"]),
     acceptsLha: z.boolean().default(true),
+    acceptsCouncilGuarantee: z.boolean().default(false),
     requiresCouncilGuarantee: z.boolean().default(false),
     constraints: inventoryConstraintsSchema,
   })
@@ -75,24 +76,39 @@ export const adjustUnitsSchema = z.object({
   delta: z.union([z.literal(1), z.literal(-1)]),
 });
 
-export const searchInventorySchema = z.object({
-  tier: z.enum(["EMERGENCY_BED", "TEMP_UNIT", "PRIVATE_RENTAL"]).optional(),
-  ratePeriod: z.enum(["NIGHTLY", "MONTHLY"]).optional(),
-  maxBudgetPence: z.number().int().min(0).optional(),
-  exclusionDistricts: z.array(postcodeDistrictSchema).max(50).default([]),
-  acceptsLhaOnly: z.boolean().default(false),
-  noCouncilGuaranteeRequired: z.boolean().default(false),
-  requiredConstraints: z
-    .object({
-      single_sex: z.enum(["NONE", "FEMALE_ONLY", "MALE_ONLY"]).optional(),
-      wheelchair_accessible: z.boolean().optional(),
-      pets_allowed: z.boolean().optional(),
-      family_sized: z.boolean().optional(),
-    })
-    .default({}),
-});
+const districts = z.array(postcodeDistrictSchema).max(50);
+export const searchInventorySchema = z
+  .strictObject({
+    tier: z.enum(["EMERGENCY_BED", "TEMP_UNIT", "PRIVATE_RENTAL"]).optional(),
+    ratePeriod: z.enum(["NIGHTLY", "MONTHLY"]).optional(),
+    maxBudgetPence: z.number().int().min(0).optional(),
+    exclusionDistricts: districts.optional(),
+    exclusion_districts: districts.optional(),
+    acceptsCouncilGuaranteeOnly: z.boolean().default(false),
+    acceptsLhaOnly: z.boolean().default(false),
+    noCouncilGuaranteeRequired: z.boolean().default(false),
+    requiredConstraints: z
+      .strictObject({
+        single_sex: z.enum(["NONE", "FEMALE_ONLY", "MALE_ONLY"]).optional(),
+        wheelchair_accessible: z.boolean().optional(),
+        pets_allowed: z.boolean().optional(),
+        family_sized: z.boolean().optional(),
+      })
+      .default({}),
+  })
+  .transform(({ exclusionDistricts, exclusion_districts, ...rest }) => ({
+    ...rest,
+    exclusionDistricts: [
+      ...new Set([
+        ...(exclusionDistricts ?? []),
+        ...(exclusion_districts ?? []),
+      ]),
+    ],
+  }))
+  .refine((f) => f.exclusionDistricts.length <= 50, "Use at most 50 districts");
 
-export const placeHoldSchema = z.object({
+export const placeHoldSchema = z.strictObject({
+  filters: searchInventorySchema,
   inventoryId: z.string().uuid(),
   externalCaseRef: externalCaseRefSchema,
 });

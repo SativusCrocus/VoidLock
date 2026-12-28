@@ -12,6 +12,7 @@ interface ProviderListing {
   ratePence: number;
   ratePeriod: "NIGHTLY" | "MONTHLY";
   acceptsLha: boolean;
+  acceptsCouncilGuarantee: boolean;
   requiresCouncilGuarantee: boolean;
   constraints: InventoryConstraints;
   updatedAt: string;
@@ -64,6 +65,7 @@ export function ProviderDashboard() {
     "NIGHTLY",
   );
   const [acceptsLha, setAcceptsLha] = useState(true);
+  const [acceptsCouncilGuarantee, setAcceptsCouncilGuarantee] = useState(false);
   const [requiresCouncilGuarantee, setRequiresCouncilGuarantee] =
     useState(false);
   const [singleSex, setSingleSex] = useState<
@@ -152,6 +154,8 @@ export function ProviderDashboard() {
         ratePence: Math.round(Number(rateGbp) * 100),
         ratePeriod,
         acceptsLha,
+        acceptsCouncilGuarantee:
+          acceptsCouncilGuarantee || requiresCouncilGuarantee,
         requiresCouncilGuarantee,
         constraints: {
           single_sex: singleSex,
@@ -309,14 +313,18 @@ export function ProviderDashboard() {
                         {item.acceptsLha ? "LHA OK" : "No LHA"} ·{" "}
                         {item.requiresCouncilGuarantee
                           ? "Council Guarantee Req."
-                          : "No Guarantee Req."}
+                          : item.acceptsCouncilGuarantee
+                            ? "Guarantee optional"
+                            : "Guarantee acceptance unconfirmed"}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-neutral-300">
                       <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
                         {item.constraints.single_sex !== "NONE" && (
                           <span className="rounded border border-neutral-700 bg-neutral-950 px-1.5 py-0.5">
-                            {item.constraints.single_sex}
+                            {item.constraints.single_sex === "FEMALE_ONLY"
+                              ? "Female only"
+                              : "Male only"}
                           </span>
                         )}
                         {item.constraints.wheelchair_accessible && (
@@ -525,8 +533,8 @@ export function ProviderDashboard() {
                   className="mt-1 w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-white"
                 >
                   <option value="NONE">Mixed / None</option>
-                  <option value="FEMALE_ONLY">Female Only</option>
-                  <option value="MALE_ONLY">Male Only</option>
+                  <option value="FEMALE_ONLY">Female only</option>
+                  <option value="MALE_ONLY">Male only</option>
                 </select>
               </div>
 
@@ -538,6 +546,19 @@ export function ProviderDashboard() {
                     onChange={(e) => setAcceptsLha(e.target.checked)}
                   />
                   Accepts LHA
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={
+                      requiresCouncilGuarantee || acceptsCouncilGuarantee
+                    }
+                    disabled={requiresCouncilGuarantee}
+                    onChange={(e) =>
+                      setAcceptsCouncilGuarantee(e.target.checked)
+                    }
+                  />
+                  Accepts council guarantee
                 </label>
                 <label className="flex items-center gap-2">
                   <input

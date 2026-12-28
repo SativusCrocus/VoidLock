@@ -1,9 +1,45 @@
 const $ = (s) => document.querySelector(s);
 const rows = [
-  ["BD1", 42, "Emergency bed", true, false],
-  ["LS1", 58, "Temporary unit", true, true],
-  ["LS6", 64, "Temporary unit", false, true],
-  ["HX1", 78, "Family unit", true, true],
+  {
+    district: "BD1",
+    price: 42,
+    tier: "Emergency bed",
+    access: true,
+    pets: false,
+    policy: "MALE_ONLY",
+    lha: false,
+    guarantee: "required",
+  },
+  {
+    district: "LS1",
+    price: 58,
+    tier: "Temporary unit",
+    access: true,
+    pets: true,
+    policy: "FEMALE_ONLY",
+    lha: true,
+    guarantee: "optional",
+  },
+  {
+    district: "LS6",
+    price: 64,
+    tier: "Temporary unit",
+    access: false,
+    pets: true,
+    policy: "FEMALE_ONLY",
+    lha: true,
+    guarantee: "unknown",
+  },
+  {
+    district: "HX1",
+    price: 78,
+    tier: "Family unit",
+    access: true,
+    pets: true,
+    policy: "NONE",
+    lha: true,
+    guarantee: "required",
+  },
 ];
 let provider = false,
   hold = null,
@@ -16,6 +52,15 @@ function render() {
   agencyBtn.setAttribute("aria-pressed", !provider);
   providerBtn.setAttribute("aria-pressed", provider);
   $("aside").hidden = provider;
+  const excluded = new Set(
+    [...document.querySelectorAll("#exclude input:checked")].map(
+      (input) => input.value,
+    ),
+  );
+  $("#count").textContent = excluded.size;
+  document
+    .querySelectorAll("aside input, aside select")
+    .forEach((el) => (el.disabled = Boolean(hold)));
   $(".grid").classList.toggle("wide", provider);
   if (hold) {
     let active = status === "Held",
@@ -24,9 +69,9 @@ function render() {
       "<small>" +
       (provider ? "PROVIDER　 /　 INCOMING HOLD" : "AGENCY　 /　 MY HOLD") +
       '</small><div class="ticket"><b>' +
-      hold[0] +
+      hold.district +
       "　 ·　 £" +
-      hold[1] +
+      hold.price +
       " per night</b><h2>" +
       status +
       (active ? '　<span id="clock"></span>' : "") +
@@ -52,8 +97,12 @@ function render() {
     return;
   }
   let matches = rows.filter(
-    ([district, price, , access, pets]) =>
-      district !== $("#exclude").value &&
+    ({ district, price, access, pets, policy, lha, guarantee }) =>
+      !excluded.has(district) &&
+      (!$("#policy").value || policy === $("#policy").value) &&
+      (!$("#lha").checked || lha) &&
+      (!$("#guarantee").checked || guarantee !== "unknown") &&
+      (!$("#optional").checked || guarantee !== "required") &&
       price <= Number($("#budget").value) &&
       (!$("#access").checked || access) &&
       (!$("#pets").checked || pets),
@@ -68,15 +117,31 @@ function render() {
       .map(
         (r) =>
           '<div class="row"><b>' +
-          r[0] +
+          r.district +
           "</b><div><strong>" +
-          r[2] +
+          r.tier +
           "</strong><span>" +
-          [r[3] ? "Wheelchair access" : "", r[4] ? "Pets allowed" : ""]
+          [
+            r.policy === "FEMALE_ONLY"
+              ? "Female only"
+              : r.policy === "MALE_ONLY"
+                ? "Male only"
+                : "",
+            r.access ? "Wheelchair access" : "",
+            r.pets ? "Pets allowed" : "",
+          ]
             .filter(Boolean)
             .join(" · ") +
+          "</span><span>" +
+          (r.lha ? "LHA accepted" : "No LHA") +
+          " · " +
+          {
+            required: "Guarantee required",
+            optional: "Guarantee optional",
+            unknown: "Guarantee acceptance unconfirmed",
+          }[r.guarantee] +
           "</span></div><strong>£" +
-          r[1] +
+          r.price +
           ' / night</strong><button class="primary" data-id="' +
           rows.indexOf(r) +
           '">Hold for 30 min</button></div>',
@@ -84,7 +149,7 @@ function render() {
       .join("") +
     (matches.length
       ? ""
-      : "<p>No matches. Adjust the rate or district to broaden the search.</p>");
+      : "<p>No listings meet all selected criteria. Your exclusions are still applied.</p>");
 }
 function tick() {
   if (status !== "Held") return;
@@ -121,7 +186,9 @@ $("#desk").onclick = (e) => {
     hold = null;
     status = "";
     document.querySelectorAll("select").forEach((s) => (s.selectedIndex = 0));
-    $("#access").checked = $("#pets").checked = false;
+    document
+      .querySelectorAll("aside input")
+      .forEach((el) => (el.checked = false));
   }
   render();
 };

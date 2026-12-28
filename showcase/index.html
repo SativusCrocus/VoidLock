@@ -58,17 +58,35 @@
                 <option value="65">£65 per night</option>
               </select></label
             >
+            <fieldset id="exclude">
+              <legend>
+                Exclude districts · <span id="count">0</span> selected
+              </legend>
+              <label><input type="checkbox" value="BD1" />BD1</label
+              ><label><input type="checkbox" value="LS1" />LS1</label
+              ><label><input type="checkbox" value="LS6" />LS6</label
+              ><label><input type="checkbox" value="HX1" />HX1</label>
+            </fieldset>
             <label
-              >Exclude district<select id="exclude">
-                <option value="">None</option>
-                <option>LS1</option>
-                <option>BD1</option>
-                <option>LS6</option>
-                <option>HX1</option>
+              >Single-sex accommodation<select id="policy">
+                <option value="">Any policy</option>
+                <option value="FEMALE_ONLY">Female only</option>
+                <option value="MALE_ONLY">Male only</option>
               </select></label
-            ><label
+            >
+            <label><input id="lha" type="checkbox" /> Accepts LHA</label>
+            <label
+              ><input id="guarantee" type="checkbox" /> Accepts council
+              guarantee</label
+            >
+            <label
+              ><input id="optional" type="checkbox" /> No guarantee
+              required</label
+            >
+            <label
               ><input id="access" type="checkbox" /> Wheelchair access</label
-            ><label><input id="pets" type="checkbox" /> Pets allowed</label>
+            >
+            <label><input id="pets" type="checkbox" /> Pets allowed</label>
           </aside>
           <article aria-live="polite"></article>
         </div>

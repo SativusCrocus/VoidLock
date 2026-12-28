@@ -119,6 +119,7 @@ async function seed() {
         providerOrgId: "30000000-0000-4000-8000-000000000001",
         tier: "EMERGENCY_BED",
         postcodeDistrict: "M1",
+        acceptsCouncilGuarantee: true,
         totalUnits: 6,
         availableUnits: 3,
         ratePence: 4500, // £45.00 / night
@@ -140,7 +141,7 @@ async function seed() {
         availableUnits: 4,
         ratePence: 3800, // £38.00 / night
         ratePeriod: "NIGHTLY",
-        acceptsLha: true,
+        acceptsLha: false,
         requiresCouncilGuarantee: false,
         constraints: {
           single_sex: "MALE_ONLY",
@@ -158,6 +159,7 @@ async function seed() {
         ratePence: 6500, // £65.00 / night
         ratePeriod: "NIGHTLY",
         acceptsLha: true,
+        acceptsCouncilGuarantee: true,
         requiresCouncilGuarantee: true,
         constraints: {
           single_sex: "NONE",
@@ -175,6 +177,7 @@ async function seed() {
         ratePence: 5800, // £58.00 / night
         ratePeriod: "NIGHTLY",
         acceptsLha: true,
+        acceptsCouncilGuarantee: true,
         requiresCouncilGuarantee: true,
         constraints: {
           single_sex: "NONE",
@@ -192,6 +195,7 @@ async function seed() {
         ratePence: 79500, // £795.00 / month (LHA-aligned 2-bed)
         ratePeriod: "MONTHLY",
         acceptsLha: true,
+        acceptsCouncilGuarantee: true,
         requiresCouncilGuarantee: true,
         constraints: {
           single_sex: "NONE",

@@ -67,6 +67,9 @@ export async function POST(request: Request) {
       .values({
         providerOrgId: session.orgId,
         ...parsed.data,
+        acceptsCouncilGuarantee:
+          parsed.data.requiresCouncilGuarantee ||
+          parsed.data.acceptsCouncilGuarantee,
       })
       .returning();
 

@@ -12,9 +12,32 @@
 
 </div>
 
-A caseworker has a £65 nightly limit, needs wheelchair access and must exclude BD1. In the [fictional scenario](showcase/), one temporary unit in LS1 meets those criteria at £58. Place a 30-minute hold, switch to the provider desk and confirm. Return to the agency desk to see the switchboard. Try releasing the hold instead to restore capacity.
+Set a £65 nightly limit and exclude both BD1 and LS6. Choose female-only accommodation, wheelchair access, LHA acceptance and council guarantee acceptance. In the [fictional scenario](showcase/), one temporary unit in LS1 meets those criteria at £58. Place a 30-minute hold, switch to the provider desk and confirm. Return to the agency desk to see the switchboard. Try releasing the hold instead to restore capacity.
 
 **Deployment boundary** · The public site serves the browser simulation and films only. The separate Next.js application requires a private database and operator-issued access. Public demo actions never reserve accommodation.
+
+## Matching rules
+
+Enter up to 50 comma-separated outward districts in the agency desk. The public demo uses four fictional districts with independent checkboxes. Both apply every selected exclusion. A zero-result search keeps all restrictions in place.
+
+The private agency desk posts JSON to `/api/agency/search`. A hold request to `/api/agency/holds` must include the same search object under `filters` alongside `inventoryId` and `externalCaseRef`. Upgrade clients together. The older `exclusionDistricts` array remains supported. If both forms are supplied, the server combines them.
+
+```json
+{
+  "exclusion_districts": ["BD1", "LS6"],
+  "ratePeriod": "NIGHTLY",
+  "maxBudgetPence": 6500,
+  "requiredConstraints": {"single_sex": "FEMALE_ONLY", "wheelchair_accessible": true},
+  "acceptsLhaOnly": true,
+  "acceptsCouncilGuaranteeOnly": true,
+  "noCouncilGuaranteeRequired": true
+}
+```
+
+- Single-sex options are `FEMALE_ONLY`, `MALE_ONLY` and `NONE` (no preference). They describe a listing policy.
+- LHA (Local Housing Allowance) and council guarantee acceptance are independent. Selecting both requires both. Combining guarantee acceptance with no guarantee required matches only providers who accept it optionally.
+- Apply [migration 0001](drizzle/0001_council_guarantees.sql) after the initial schema. Listings requiring a guarantee are marked as accepting one. Other existing listings stay unconfirmed until the provider supplies a verified update. Do not infer acceptance from the absence of a requirement.
+- The [server](src/lib/voidlock-engine.ts) checks the submitted criteria again under the inventory lock. Exclusions are per request. They are not stored as a case policy. Staff must supply all relevant districts for each search and recheck suitability before placement.
 
 ## How a hold moves through the system
 
@@ -69,7 +92,7 @@ The eight unit tests run with `npm test`. The opt-in ninth test needs a freshly 
 
 ```bash
 npm ci
-# Review drizzle/0000_placement_desk.sql
+# Review the versioned SQL files in drizzle/
 npx drizzle-kit migrate
 # Inject ADMIN_EMAIL, ADMIN_PHONE and ADMIN_PASSWORD (16+ characters) once.
 node --import tsx src/db/bootstrap.ts

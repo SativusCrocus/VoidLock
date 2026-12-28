@@ -33,21 +33,77 @@ const a = await login("caseworker"),
   admin = await login("admin");
 await call("agency/holds", p, null, 403);
 await call("agency/search", a, {}, 403, "POST", "https://example.invalid");
-const [found] = await call("agency/search", a, { exclusionDistricts: ["M14"] });
-assert(!found.results.some((x) => x.postcodeDistrict === "M14"));
-const id = found.results.find((x) => x.postcodeDistrict === "M1").id;
+await call("agency/search", p, {}, 403);
+await call("admin/orgs", a, null, 403);
+await call("provider/inventory", a, null, 403);
+await call("agency/search", a, { exclusion_districts: "LS1" }, 400);
+await call(
+  "agency/search",
+  a,
+  { exclusion_districts: ["BD1", "LS1 1AA"] },
+  400,
+);
+await call("agency/search", a, { exclusion_district: ["M1"] }, 400);
+const search = async (filters) =>
+  (await call("agency/search", a, filters))[0].results;
+const districts = async (filters) =>
+  (await search(filters)).map((r) => r.postcodeDistrict).sort();
+assert.deepEqual(
+  await districts({
+    exclusion_districts: [" m14 ", "LS1", "m1", "M1"],
+    exclusionDistricts: ["S1"],
+  }),
+  ["LS11", "M4"],
+);
+const male = { requiredConstraints: { single_sex: "MALE_ONLY" } };
+assert.deepEqual(await districts(male), ["M14"]);
+assert.deepEqual(await districts({ ...male, acceptsLhaOnly: true }), []);
+assert.deepEqual(await districts({ acceptsCouncilGuaranteeOnly: true }), [
+  "LS1",
+  "LS11",
+  "M1",
+  "M4",
+]);
+assert.deepEqual(await districts({ noCouncilGuaranteeRequired: true }), [
+  "M1",
+  "M14",
+  "S1",
+]);
+const filters = {
+  exclusion_districts: ["LS1", "M14"],
+  acceptsLhaOnly: true,
+  acceptsCouncilGuaranteeOnly: true,
+  noCouncilGuaranteeRequired: true,
+  requiredConstraints: {
+    single_sex: "FEMALE_ONLY",
+    wheelchair_accessible: true,
+  },
+};
+assert.deepEqual(await districts(filters), ["M1"]);
+const [{ id, availableUnits }] = await search(filters);
+const attempt = (filters) =>
+  call(
+    "agency/holds",
+    a,
+    { inventoryId: id, externalCaseRef: "TEST-2251", filters },
+    409,
+  );
+await attempt({ ...filters, exclusion_districts: ["M14", "M1"] });
+await attempt(male);
+assert.equal((await search(filters))[0].availableUnits, availableUnits);
 const [result] = await call(
   "agency/holds",
   a,
-  { inventoryId: id, externalCaseRef: "TEST-2251" },
+  { filters, inventoryId: id, externalCaseRef: "TEST-2251" },
   201,
 );
 await call(
   "agency/holds",
   a,
-  { inventoryId: id, externalCaseRef: "TEST-2251" },
+  { filters, inventoryId: id, externalCaseRef: "TEST-2251" },
   409,
 );
+assert.equal((await search(filters))[0].availableUnits, availableUnits - 1);
 const list = async (c) => (await call("agency/holds", c))[0].holds;
 assert.equal((await list(a))[0].providerContactEmail, null);
 assert.equal((await list(other)).length, 0);

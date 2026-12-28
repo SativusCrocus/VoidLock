@@ -78,6 +78,7 @@ export async function POST(request: Request) {
 
     const hold = await placeAtomicHold(db, {
       inventoryId: parsed.data.inventoryId,
+      filters: parsed.data.filters,
       agencyOrgId: session.orgId,
       externalCaseRef: parsed.data.externalCaseRef,
     });

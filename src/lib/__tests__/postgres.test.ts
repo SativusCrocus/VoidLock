@@ -38,11 +38,14 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
         },
       })
       .returning();
-    const lock = () =>
+    const lock = (n = 0) =>
       placeAtomicHold(db, {
         agencyOrgId,
         inventoryId,
-        externalCaseRef: "DEMO-5921",
+        externalCaseRef: "DEMO-" + (5921 + n),
+        filters: searchInventorySchema.parse({
+          exclusion_districts: ["LS1", "LS6"],
+        }),
       });
     try {
       const results = await searchAvailableInventory(
@@ -50,9 +53,29 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
         searchInventorySchema.parse({ exclusionDistricts: ["bd1"] }),
       );
       expect(results.some((x) => x.id === inventoryId)).toBe(false);
-      const jobs = await Promise.allSettled(Array.from({ length: 12 }, lock));
+      const jobs = await Promise.allSettled(
+        Array.from({ length: 12 }, (_, n) => lock(n)),
+      );
       const won = jobs.filter((x) => x.status === "fulfilled");
       expect(won).toHaveLength(1);
+      const stock = async () =>
+        Number(
+          (
+            await pool.query(
+              "SELECT available_units FROM inventory WHERE id=$1",
+              [inventoryId],
+            )
+          ).rows[0].available_units,
+        );
+      expect(await stock()).toBe(0);
+      expect(
+        (
+          await pool.query(
+            "SELECT id FROM holds WHERE inventory_id=$1 AND status='HELD'",
+            [inventoryId],
+          )
+        ).rowCount,
+      ).toBe(1);
       for (const r of jobs)
         if (r.status === "rejected")
           expect(r.reason).toBeInstanceOf(HoldConflictError);
@@ -71,6 +94,7 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
         actorRole: "AGENCY",
         actorOrgId: agencyOrgId,
       });
+      expect(await stock()).toBe(1);
       const h = await lock();
       await pool.query(
         "update holds set expires_at=now()-interval '1 second' where id=$1",
@@ -81,6 +105,7 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
         (await pool.query("select status from holds where id=$1", [h.id]))
           .rows[0].status,
       ).toBe("EXPIRED");
+      expect(await stock()).toBe(1);
       const last = await lock();
       expect(
         (await confirmHold(db, { holdId: last.id, providerOrgId })).status,
