@@ -20,7 +20,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const results = await searchAvailableInventory(db, parsed.data);
+    const results = await searchAvailableInventory(
+      db,
+      parsed.data,
+      session.orgId,
+    );
     return NextResponse.json({ results });
   } catch (err) {
     console.error("Agency search error:");

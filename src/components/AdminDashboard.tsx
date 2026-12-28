@@ -16,7 +16,7 @@ interface OrgRow {
 
 interface AuditRow {
   holdId: string;
-  externalCaseRef: string;
+
   status: "HELD" | "CONFIRMED" | "EXPIRED" | "RELEASED";
   expiresAt: string;
   createdAt: string;
@@ -105,8 +105,15 @@ export function AdminDashboard() {
   async function handleGenerateInvite(orgId: string) {
     setError(null);
     setCopied(false);
+    const email = window.prompt(
+      "Enter the verified recipient’s work email. Only this address can redeem the new link.",
+    );
+    if (!email) return;
+    setGeneratedInvite(null);
     const res = await fetch(`/api/admin/orgs/${orgId}/invite`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -184,7 +191,7 @@ export function AdminDashboard() {
             className="rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white focus:border-white focus:outline-none"
           >
             <option value="AGENCY">AGENCY (Council / Charity)</option>
-            <option value="PROVIDER">PROVIDER (Refuge / Landlord)</option>
+            <option value="PROVIDER">PROVIDER (Temporary housing)</option>
           </select>
           <input
             type="email"
@@ -286,7 +293,7 @@ export function AdminDashboard() {
       <section className="rounded border border-neutral-800 bg-neutral-900">
         <div className="border-b border-neutral-800 px-5 py-3">
           <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-white">
-            3. System Hold &amp; Placement Audit Log (Zero PII)
+            3. Recent placement states
           </h2>
         </div>
 
@@ -294,7 +301,7 @@ export function AdminDashboard() {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-neutral-800 bg-neutral-950 font-mono uppercase text-neutral-400">
               <tr>
-                <th className="px-4 py-2.5">Case Ref</th>
+                <th className="px-4 py-2.5">Hold ID</th>
                 <th className="px-4 py-2.5">District / Tier</th>
                 <th className="px-4 py-2.5">Agency</th>
                 <th className="px-4 py-2.5">Provider</th>
@@ -313,7 +320,7 @@ export function AdminDashboard() {
                 auditLog.map((row) => (
                   <tr key={row.holdId} className="hover:bg-neutral-800/40">
                     <td className="px-4 py-3 font-mono font-bold text-white">
-                      {row.externalCaseRef}
+                      {row.holdId.slice(0, 8)}
                     </td>
                     <td className="px-4 py-3 font-mono text-neutral-300">
                       {row.postcodeDistrict} · {row.tier}

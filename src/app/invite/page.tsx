@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { SecondFactor, type Challenge } from "@/components/SecondFactor";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 
 function InviteForm() {
-  const router = useRouter();
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [token, setToken] = useState("");
   useEffect(() => {
     setToken(new URLSearchParams(location.hash.slice(1)).get("token") ?? "");
@@ -31,14 +31,15 @@ function InviteForm() {
         setLoading(false);
         return;
       }
-      router.push(data.redirectTo ?? "/");
-      router.refresh();
+      setPassword("");
+      setChallenge(data);
     } catch {
       setError("Network error while redeeming invite");
       setLoading(false);
     }
   }
 
+  if (challenge) return <SecondFactor challenge={challenge} />;
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>

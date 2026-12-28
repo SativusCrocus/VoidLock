@@ -26,7 +26,7 @@ export async function GET() {
     .select({
       id: holds.id,
       inventoryId: holds.inventoryId,
-      externalCaseRef: holds.externalCaseRef,
+
       status: holds.status,
       expiresAt: holds.expiresAt,
       createdAt: holds.createdAt,
@@ -66,6 +66,7 @@ export async function POST(request: Request) {
       .insert(inventory)
       .values({
         providerOrgId: session.orgId,
+        verifiedAt: new Date(),
         ...parsed.data,
         acceptsCouncilGuarantee:
           parsed.data.requiresCouncilGuarantee ||

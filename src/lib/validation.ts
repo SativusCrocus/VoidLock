@@ -13,18 +13,6 @@ export const postcodeDistrictSchema = z
     "Must be a UK postcode district only (e.g., M1, LS1, SW1A) — never a full postcode or address",
   );
 
-// Opaque case reference only — rejects spaces and @ to prevent accidental PII entry (names/emails).
-export const externalCaseRefSchema = z
-  .string()
-  .trim()
-  .min(6, "Use an opaque reference of 6 or more characters")
-  .regex(/(?=.*[A-Za-z])(?=.*[0-9])/, "Include both letters and digits")
-  .max(64, "Case reference must be 64 characters or fewer")
-  .regex(
-    /^[A-Za-z0-9._:/-]+$/,
-    "Opaque case reference only (letters, numbers, and . _ : / -). Never enter tenant names or emails.",
-  );
-
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(8).max(128),
@@ -110,7 +98,7 @@ export const searchInventorySchema = z
 export const placeHoldSchema = z.strictObject({
   filters: searchInventorySchema,
   inventoryId: z.string().uuid(),
-  externalCaseRef: externalCaseRefSchema,
+  requestId: z.string().uuid(),
 });
 
 export const providerHoldActionSchema = z.object({

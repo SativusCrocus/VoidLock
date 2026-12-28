@@ -30,13 +30,15 @@ export async function PATCH(
     if (parsed.data.action === "CONFIRM") {
       const hold = await confirmHold(db, {
         holdId: (await context.params).id,
+        actor: session.sub,
         providerOrgId: session.orgId,
       });
-      return NextResponse.json({ hold });
+      return NextResponse.json({ hold: { id: hold.id, status: hold.status } });
     }
 
     const released = await releaseHold(db, {
       holdId: (await context.params).id,
+      actor: session.sub,
       actorOrgId: session.orgId,
       actorRole: "PROVIDER",
     });

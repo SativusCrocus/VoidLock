@@ -8,10 +8,7 @@ import {
   hashPassword,
   verifyPassword,
 } from "@/lib/password";
-import {
-  externalCaseRefSchema,
-  postcodeDistrictSchema,
-} from "@/lib/validation";
+import { placeHoldSchema, postcodeDistrictSchema } from "@/lib/validation";
 import {
   HoldConflictError,
   confirmHold,
@@ -285,7 +282,7 @@ describe("VoidLock Atomic Hold & Concurrency Safety", () => {
       placeAtomicHold(db, {
         inventoryId: invId,
         agencyOrgId: randomUUID(),
-        externalCaseRef: `MCR-2026-${String(i + 1).padStart(4, "0")}`,
+        requestId: crypto.randomUUID(),
       }),
     );
 
@@ -324,7 +321,7 @@ describe("VoidLock Atomic Hold & Concurrency Safety", () => {
           placeAtomicHold(db, {
             inventoryId: invId,
             agencyOrgId: randomUUID(),
-            externalCaseRef: `LDS-W${wave}-${j}`,
+            requestId: crypto.randomUUID(),
           }),
         ),
       );
@@ -399,7 +396,7 @@ describe("VoidLock Atomic Hold & Concurrency Safety", () => {
     const h1 = await placeAtomicHold(db, {
       inventoryId: invId,
       agencyOrgId: agencyId,
-      externalCaseRef: "CASE-100",
+      requestId: crypto.randomUUID(),
     });
     expect(invMap.get(invId)?.available_units).toBe(1);
 
@@ -413,7 +410,7 @@ describe("VoidLock Atomic Hold & Concurrency Safety", () => {
     const h2 = await placeAtomicHold(db, {
       inventoryId: invId,
       agencyOrgId: agencyId,
-      externalCaseRef: "CASE-200",
+      requestId: crypto.randomUUID(),
     });
     expect(invMap.get(invId)?.available_units).toBe(1);
 
@@ -437,14 +434,18 @@ describe("VoidLock Regulatory Guardrails (Zero PII, Outward Postcode Only, Conta
     expect(() => postcodeDistrictSchema.parse("53.4808,-2.2426")).toThrow();
   });
 
-  it("accepts opaque external_case_ref and rejects spaces or emails (PII guardrail)", () => {
-    expect(externalCaseRefSchema.parse("MCR-2026-8841")).toBe("MCR-2026-8841");
-    expect(externalCaseRefSchema.parse("LDS/HRA:0092")).toBe("LDS/HRA:0092");
-
-    expect(() => externalCaseRefSchema.parse("Jane Doe")).toThrow();
-    expect(() => externalCaseRefSchema.parse("tenant@example.com")).toThrow();
+  it("rejects caller-supplied case references", () => {
+    const body = {
+      inventoryId: crypto.randomUUID(),
+      requestId: crypto.randomUUID(),
+      filters: {},
+    };
+    expect(placeHoldSchema.safeParse(body).success).toBe(true);
+    expect(
+      placeHoldSchema.safeParse({ ...body, externalCaseRef: "CASE-902" })
+        .success,
+    ).toBe(false);
   });
-
   it("reveals provider contact details ONLY when hold status is CONFIRMED", () => {
     const base = {
       providerName: "Northern Sanctuary Refuges",

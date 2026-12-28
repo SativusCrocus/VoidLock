@@ -10,6 +10,7 @@ import {
   text,
   timestamp,
   uuid,
+  uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core";
 
@@ -35,7 +36,7 @@ export const holdStatusEnum = pgEnum("hold_status", [
 ]);
 
 // ---------------------------------------------------------------------------
-// Strict JSONB Constraint Shape (Zero PII)
+// Listing constraints
 // ---------------------------------------------------------------------------
 
 export type SingleSexPolicy = "NONE" | "FEMALE_ONLY" | "MALE_ONLY";
@@ -51,7 +52,7 @@ export interface InventoryConstraints {
 // Table 1: organizations
 // ---------------------------------------------------------------------------
 // Stores verified B2B entities only. One-time invite token hash lives here
-// (nulled atomically on redemption) to keep the schema strictly at 4 tables.
+// (nulled atomically on redemption) to prevent reuse.
 
 export const organizations = pgTable("organizations", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -80,6 +81,13 @@ export const users = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     email: text("email").notNull().unique(),
+    mfaSecret: text("mfa_secret"),
+    mfaPending: text("mfa_pending"),
+    challenge: text("challenge"),
+    challengeUntil: timestamp("challenge_until", { withTimezone: true }),
+    attempts: integer("attempts").notNull().default(0),
+    lastStep: integer("last_step").notNull().default(0),
+    sessionId: uuid("session_id"),
     retryAfter: timestamp("retry_after", { withTimezone: true }),
     passwordHash: text("password_hash").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -92,7 +100,7 @@ export const users = pgTable(
 // ---------------------------------------------------------------------------
 // Table 3: inventory
 // ---------------------------------------------------------------------------
-// ZERO EXACT ADDRESSES: postcode_district is constrained at the DB level to
+// DISTRICT-ONLY INVENTORY: postcode_district is constrained at the DB level to
 // UK outward district codes only (e.g., M1, LS1, SW1A).
 // available_units is hard-floored at >= 0 and capped at <= total_units.
 
@@ -117,6 +125,8 @@ export const inventory = pgTable(
       .notNull()
       .default(false),
     constraints: jsonb("constraints").$type<InventoryConstraints>().notNull(),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    importKey: text("import_key").unique(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -149,7 +159,7 @@ export const inventory = pgTable(
 // ---------------------------------------------------------------------------
 // Table 4: holds
 // ---------------------------------------------------------------------------
-// ZERO PII: stores only opaque external_case_ref supplied by the agency.
+// The legacy reference column stores server-generated placement tokens.
 // Default 30-minute hold TTL enforced at the database level.
 
 export const holds = pgTable(
@@ -162,6 +172,8 @@ export const holds = pgTable(
     agencyOrgId: uuid("agency_org_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    requestId: uuid("request_id").unique(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
     externalCaseRef: varchar("external_case_ref", { length: 64 }).notNull(),
     status: holdStatusEnum("status").notNull().default("HELD"),
     expiresAt: timestamp("expires_at", { withTimezone: true })
@@ -191,3 +203,37 @@ export type NewOrganization = typeof organizations.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InventoryItem = typeof inventory.$inferSelect;
 export type Hold = typeof holds.$inferSelect;
+
+export const partners = pgTable(
+  "partners",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    agencyId: uuid("agency_id")
+      .notNull()
+      .references(() => organizations.id),
+    providerId: uuid("provider_id")
+      .notNull()
+      .references(() => organizations.id),
+    status: text("status").notNull(),
+    changedAt: timestamp("changed_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("partner_pair").on(t.agencyId, t.providerId),
+    check("partner_status", sql`${t.status} in ('PENDING','ACTIVE','REVOKED')`),
+  ],
+);
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    kind: text("kind").notNull(),
+    subject: uuid("subject"),
+    actor: uuid("actor"),
+  },
+  (t) => [index("event_time").on(t.occurredAt)],
+);

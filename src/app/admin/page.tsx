@@ -1,3 +1,4 @@
+import { Workspace } from "@/components/Workspace";
 import { redirect } from "next/navigation";
 import { AdminDashboard } from "@/components/AdminDashboard";
 import { TopBar } from "@/components/TopBar";
@@ -16,7 +17,9 @@ export default async function AdminPage() {
         role={session.role}
         email={session.email}
       />
-      <AdminDashboard />
+      <Workspace role={session.role}>
+        <AdminDashboard />
+      </Workspace>
     </div>
   );
 }

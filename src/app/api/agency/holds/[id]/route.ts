@@ -15,6 +15,7 @@ export async function DELETE(
   try {
     const released = await releaseHold(db, {
       holdId: (await context.params).id,
+      actor: session.sub,
       actorOrgId: session.orgId,
       actorRole: "AGENCY",
     });

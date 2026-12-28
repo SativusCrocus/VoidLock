@@ -36,7 +36,7 @@ export async function GET() {
   const auditLog = await db
     .select({
       holdId: holds.id,
-      externalCaseRef: holds.externalCaseRef,
+
       status: holds.status,
       expiresAt: holds.expiresAt,
       createdAt: holds.createdAt,

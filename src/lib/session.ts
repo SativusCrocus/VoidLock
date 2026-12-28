@@ -36,8 +36,8 @@ export async function getSession(): Promise<SessionPayload | null> {
   if (!session) return null;
   const { pool } = await import("../db");
   const { rowCount } = await pool.query(
-    "SELECT 1 FROM users u JOIN organizations o ON o.id=u.org_id WHERE u.id=$1 AND o.id=$2 AND o.role=$3 AND o.verified AND u.email=$4",
-    [session.sub, session.orgId, session.role, session.email],
+    "SELECT 1 FROM users u JOIN organizations o ON o.id=u.org_id WHERE u.id=$1 AND o.id=$2 AND o.role=$3 AND o.verified AND u.email=$4 AND u.session_id=$5 AND u.mfa_secret IS NOT NULL",
+    [session.sub, session.orgId, session.role, session.email, session.sid],
   );
   return rowCount ? session : null;
 }

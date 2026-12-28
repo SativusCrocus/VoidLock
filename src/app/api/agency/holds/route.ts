@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { holds, inventory, organizations } from "@/db/schema";
 import { getSession } from "@/lib/session";
@@ -31,6 +31,7 @@ export async function GET() {
       postcodeDistrict: inventory.postcodeDistrict,
       ratePence: inventory.ratePence,
       ratePeriod: inventory.ratePeriod,
+      accessible: sql<boolean>`${organizations.verified} AND (${inventory.providerOrgId}=${session.orgId} OR EXISTS(SELECT 1 FROM partners p WHERE p.agency_id=${session.orgId} AND p.provider_id=${inventory.providerOrgId} AND p.status='ACTIVE'))`,
       providerName: organizations.name,
       providerContactEmail: organizations.contactEmail,
       providerContactPhone: organizations.contactPhone,
@@ -54,7 +55,9 @@ export async function GET() {
     postcodeDistrict: row.postcodeDistrict,
     ratePence: row.ratePence,
     ratePeriod: row.ratePeriod,
-    ...gateProviderContact(row),
+    ...gateProviderContact(
+      row.accessible ? row : { ...row, status: "RELEASED" },
+    ),
   }));
 
   return NextResponse.json({ holds: sanitized });
@@ -80,7 +83,8 @@ export async function POST(request: Request) {
       inventoryId: parsed.data.inventoryId,
       filters: parsed.data.filters,
       agencyOrgId: session.orgId,
-      externalCaseRef: parsed.data.externalCaseRef,
+      requestId: parsed.data.requestId,
+      actor: session.sub,
     });
 
     return NextResponse.json({ hold }, { status: 201 });
@@ -91,6 +95,11 @@ export async function POST(request: Request) {
         { status: err.statusCode },
       );
     }
+    if ((err as any)?.cause?.code === "23505")
+      return NextResponse.json(
+        { error: "Request already used." },
+        { status: 409 },
+      );
     console.error("Place hold error:");
     return NextResponse.json(
       { error: "Failed to place hold" },

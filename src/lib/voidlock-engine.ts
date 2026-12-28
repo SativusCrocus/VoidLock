@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, asc, eq, gt, lte, notInArray, sql } from "drizzle-orm";
 import type { Database } from "@/db";
 import {
@@ -90,6 +91,7 @@ export async function expireStaleHolds(
 export async function searchAvailableInventory(
   database: Database,
   filters: SearchFilters,
+  agencyId: string,
 ): Promise<AnonymizedListing[]> {
   await expireStaleHolds(database);
 
@@ -110,13 +112,14 @@ export async function searchAvailableInventory(
     })
     .from(inventory)
     .innerJoin(organizations, eq(inventory.providerOrgId, organizations.id))
-    .where(and(...matchConditions(filters)))
+    .where(and(...matchConditions(filters, agencyId)))
     .orderBy(asc(inventory.ratePence), asc(inventory.postcodeDistrict));
 }
 
-function matchConditions(filters: SearchFilters) {
+function matchConditions(filters: SearchFilters, agencyId: string) {
   const conditions = [
-    eq(organizations.role, "PROVIDER"),
+    sql`${inventory.verifiedAt}>clock_timestamp()-interval '24 hours'`,
+    sql`(${inventory.providerOrgId}=${agencyId} OR (${organizations.role}='PROVIDER' AND EXISTS(SELECT 1 FROM partners p WHERE p.provider_id=${inventory.providerOrgId} AND p.agency_id=${agencyId} AND p.status='ACTIVE')))`,
     eq(organizations.verified, true),
     gt(inventory.availableUnits, 0),
   ];
@@ -181,12 +184,17 @@ export async function placeAtomicHold(
   params: {
     inventoryId: string;
     agencyOrgId: string;
-    externalCaseRef: string;
+    requestId: string;
+    actor?: string;
     filters?: SearchFilters;
   },
 ): Promise<Hold> {
   return database.transaction(async (tx) => {
     await expireStaleHolds(tx);
+    if (params.actor)
+      await tx.execute(
+        sql`SELECT set_config('voidlock.actor',${params.actor},true)`,
+      );
 
     // Acquire row lock non-blockingly so racing transactions never double-book
     const lockRes = await tx.execute(sql`
@@ -194,7 +202,9 @@ export async function placeAtomicHold(
       FROM inventory
       WHERE id = ${params.inventoryId}
         AND available_units > 0
-        AND EXISTS (SELECT 1 FROM organizations o WHERE o.id=inventory.provider_org_id AND o.verified AND o.role='PROVIDER')
+        AND verified_at>clock_timestamp()-interval '24 hours'
+        AND EXISTS (SELECT 1 FROM organizations o WHERE o.id=inventory.provider_org_id AND o.verified AND
+        (o.id=${params.agencyOrgId} OR (o.role='PROVIDER' AND EXISTS (SELECT 1 FROM partners p WHERE p.provider_id=o.id AND p.agency_id=${params.agencyOrgId} AND p.status='ACTIVE' FOR SHARE))))
       FOR UPDATE SKIP LOCKED
     `);
 
@@ -213,7 +223,7 @@ export async function placeAtomicHold(
         .where(
           and(
             eq(inventory.id, params.inventoryId),
-            ...matchConditions(params.filters),
+            ...matchConditions(params.filters, params.agencyOrgId),
           ),
         )
         .limit(1);
@@ -222,6 +232,7 @@ export async function placeAtomicHold(
           "Listing does not match the current search. Refresh results.",
         );
     }
+
     // Conditional decrement guarded by available_units > 0
     const decRes = await tx.execute(sql`
       UPDATE inventory
@@ -233,15 +244,14 @@ export async function placeAtomicHold(
           SELECT 1 FROM holds h
           WHERE h.inventory_id=inventory.id
             AND h.agency_org_id=${params.agencyOrgId}
-            AND h.external_case_ref=${params.externalCaseRef}
-            AND h.status='HELD'
+            AND h.request_id=${params.requestId}
         )
       RETURNING id, available_units
     `);
 
     if (decRes.rows.length === 0) {
       throw new HoldConflictError(
-        "Check your holds. This case may already have a hold on the listing.",
+        "This request has already been processed. Check your holds.",
       );
     }
 
@@ -250,7 +260,9 @@ export async function placeAtomicHold(
       .values({
         inventoryId: params.inventoryId,
         agencyOrgId: params.agencyOrgId,
-        externalCaseRef: params.externalCaseRef,
+        requestId: params.requestId,
+        externalCaseRef:
+          "VL-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase(),
         status: "HELD",
         expiresAt: sql`NOW() + INTERVAL '30 minutes'`,
       })
@@ -266,10 +278,14 @@ export async function placeAtomicHold(
  */
 export async function confirmHold(
   database: Database,
-  params: { holdId: string; providerOrgId: string },
+  params: { actor?: string; holdId: string; providerOrgId: string },
 ): Promise<Hold> {
   return database.transaction(async (tx) => {
     await expireStaleHolds(tx);
+    if (params.actor)
+      await tx.execute(
+        sql`SELECT set_config('voidlock.actor',${params.actor},true)`,
+      );
 
     const res = await tx.execute(sql`
       UPDATE holds h
@@ -280,6 +296,7 @@ export async function confirmHold(
         AND i.provider_org_id = ${params.providerOrgId}
         AND h.status = 'HELD'
         AND h.expires_at > clock_timestamp()
+        AND (h.agency_org_id=i.provider_org_id OR EXISTS(SELECT 1 FROM partners p WHERE p.agency_id=h.agency_org_id AND p.provider_id=i.provider_org_id AND p.status='ACTIVE' FOR SHARE))
       RETURNING h.*
     `);
 
@@ -305,10 +322,19 @@ export async function confirmHold(
  */
 export async function releaseHold(
   database: Database,
-  params: { holdId: string; actorOrgId: string; actorRole: OrgRole },
+  params: {
+    actor?: string;
+    holdId: string;
+    actorOrgId: string;
+    actorRole: OrgRole;
+  },
 ): Promise<{ holdId: string; inventoryId: string }> {
   return database.transaction(async (tx) => {
     await expireStaleHolds(tx);
+    if (params.actor)
+      await tx.execute(
+        sql`SELECT set_config('voidlock.actor',${params.actor},true)`,
+      );
 
     let releasedInventoryId: string | undefined;
 
@@ -364,10 +390,19 @@ export async function releaseHold(
  */
 export async function adjustProviderUnits(
   database: Database,
-  params: { inventoryId: string; providerOrgId: string; delta: 1 | -1 },
+  params: {
+    actor?: string;
+    inventoryId: string;
+    providerOrgId: string;
+    delta: 1 | -1;
+  },
 ): Promise<InventoryItem> {
   return database.transaction(async (tx) => {
     await expireStaleHolds(tx);
+    if (params.actor)
+      await tx.execute(
+        sql`SELECT set_config('voidlock.actor',${params.actor},true)`,
+      );
     await tx.execute(
       sql`SELECT id FROM inventory WHERE id=${params.inventoryId} AND provider_org_id=${params.providerOrgId} FOR UPDATE`,
     );

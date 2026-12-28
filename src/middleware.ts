@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/login",
   "/invite",
   "/api/auth/login",
+  "/api/auth/mfa",
   "/api/auth/logout",
   "/api/auth/redeem-invite",
   "/api/cron/expire-holds",
@@ -39,7 +40,12 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/")
   )
     return new NextResponse(null, { status: 413 });
-  if (!process.env.DATABASE_URL || (process.env.JWT_SECRET?.length ?? 0) < 32)
+  if (
+    !/^[a-f0-9]{64}$/i.test(process.env.MFA_KEY || "") ||
+    process.env.MFA_KEY === process.env.JWT_SECRET ||
+    !process.env.DATABASE_URL ||
+    (process.env.JWT_SECRET?.length ?? 0) < 32
+  )
     return new NextResponse("Workspace unavailable", { status: 503 });
   if (
     request.method !== "GET" &&

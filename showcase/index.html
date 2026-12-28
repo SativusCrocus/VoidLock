@@ -21,8 +21,7 @@
         <small>UK HOUSING　 /　 PLACEMENT NETWORK</small>
         <h1>Find a space.<br /><em>Hold it for 30 minutes.</em></h1>
         <p>
-          Match an agency’s requirements to available accommodation. The
-          provider confirms before you get their contact details.
+          Search your own stock or work with approved providers. Check access, funding and district restrictions before you hold a unit.
         </p>
         <div class="actions">
           <a class="primary" href="#desk">Try the demo　↓</a
@@ -40,7 +39,7 @@
           <small>INTERACTIVE DEMO　 /　 FICTIONAL DATA</small>
           <h2>Placement desk</h2>
         </div>
-        <button id="walk">▷　Watch walkthrough</button>
+        <button id="walk">▷　Private desk tour</button>
       </div>
       <div class="panel">
         <div class="tabs">
@@ -92,9 +91,20 @@
         </div>
       </div>
       <p class="note">
-        This simulation runs in your browser. No rooms are reserved. The private
-        workspace requires an invitation.
+        This simulation runs in your browser. No rooms are reserved. The private workspace shown in the tour was tested separately and is not hosted here.
       </p>
+    </section>
+    <section id="network">
+      <small>PRIVATE WORKSPACE　 /　 OPERATIONS</small>
+      <h2>Start with your own stock</h2>
+      <div class="operations">
+        <div><small>01　 MY INVENTORY</small><h3>Keep availability current</h3>
+          <p>Preview a CSV and import your units. Verify stock daily. Listings drop out of search after 24 hours without an update.</p></div>
+        <div><small>02　 PARTNERS</small><h3>Choose who sees stock</h3>
+          <p>Invite a verified provider. Once they accept, your agency can search their available units. Either team can stop sharing.</p></div>
+        <div><small>03　 RELIABILITY</small><h3>Review the last 30 days</h3>
+          <p>Compare confirmed, expired and released holds. See how long each provider takes to confirm on average.</p></div>
+      </div>
     </section>
     <section id="flow">
       <small>PRIVATE WORKSPACE　 /　 ARCHITECTURE</small>
@@ -108,7 +118,7 @@
         <p>
           Next.js checks the signed session and organisation on the server.
           PostgreSQL filters out excluded districts and unavailable units. The
-          agency uses an opaque reference and keeps the person’s details in its
+          server creates a placement reference. The agency keeps the person’s details in its
           own case system. Unconfirmed holds expire after 30 minutes. The
           service restores capacity on the next check or scheduled sweep.
         </p>

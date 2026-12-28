@@ -130,3 +130,73 @@ th {
     gap: 8px;
   }
 }
+.workbar,
+.workpane {
+  max-width: 80rem;
+  margin: 12px auto;
+  padding: 8px 24px;
+}
+.workbar,
+.workpane section {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.workbar button,
+.workpane button,
+.workpane input {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #302d48;
+  border: 1px solid #504b68;
+  font-size: 14px;
+  max-width: 100%;
+}
+.workbar [aria-pressed="true"],
+.workpane form button,
+.workpane details button {
+  background: #c8b8ff;
+  color: #211a30;
+  font-weight: 700;
+}
+.workpane h2 {
+  font: 40px Instrument;
+}
+.workpane p {
+  color: #cecbe4;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.workpane [role="status"] {
+  color: #e1ffae;
+}
+.workpane strong,
+.workpane a {
+  color: #cfbfff;
+}
+.workpane a {
+  text-decoration: underline;
+}
+.workpane section,
+.workpane details {
+  background: #242337;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 14px 0;
+  justify-content: space-between;
+}
+.workpane form input {
+  width: min(100%, 420px);
+  margin-right: 8px;
+}
+.workpane summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.workpane code {
+  overflow-wrap: anywhere;
+}
+.workpane fieldset {
+  min-width: 0;
+}

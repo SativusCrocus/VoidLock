@@ -423,3 +423,17 @@ aside input {
     padding: 20px 16px;
   }
 }
+.operations {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:20px;
+}
+.operations > div {
+  background:#fffdf9;
+  border:1px solid #dedbd4;
+  border-radius:20px;
+  padding:26px;
+}
+.operations h3 {font:normal 32px/1.08 I,serif;margin:24px 0 12px}
+.operations p {margin:0;color:#605f6b;line-height:1.6}
+.ticket {overflow-wrap:anywhere}

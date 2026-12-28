@@ -30,6 +30,7 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
         ratePeriod: "NIGHTLY",
         availableUnits: 1,
         totalUnits: 1,
+        verifiedAt: new Date(),
         constraints: {
           single_sex: "NONE",
           wheelchair_accessible: true,
@@ -42,7 +43,7 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
       placeAtomicHold(db, {
         agencyOrgId,
         inventoryId,
-        externalCaseRef: "DEMO-" + (5921 + n),
+        requestId: crypto.randomUUID(),
         filters: searchInventorySchema.parse({
           exclusion_districts: ["LS1", "LS6"],
         }),
@@ -51,6 +52,7 @@ test.skipIf(process.env.TEST_LOCAL_DB !== "yes")(
       const results = await searchAvailableInventory(
         db,
         searchInventorySchema.parse({ exclusionDistricts: ["bd1"] }),
+        agencyOrgId,
       );
       expect(results.some((x) => x.id === inventoryId)).toBe(false);
       const jobs = await Promise.allSettled(

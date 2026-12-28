@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { SecondFactor, type Challenge } from "@/components/SecondFactor";
 import { useState, type FormEvent } from "react";
 
 export default function LoginPage() {
-  const router = useRouter();
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -27,14 +27,15 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      router.push(data.redirectTo ?? "/");
-      router.refresh();
+      setPassword("");
+      setChallenge(data);
     } catch {
       setError("Network error while signing in");
       setLoading(false);
     }
   }
 
+  if (challenge) return <SecondFactor challenge={challenge} />;
   return (
     <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-4">
       <div className="w-full max-w-sm rounded border border-neutral-800 bg-neutral-900 p-6">

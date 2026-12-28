@@ -4,6 +4,7 @@ export type OrgRole = "ADMIN" | "AGENCY" | "PROVIDER";
 
 export interface SessionPayload {
   sub: string;
+  sid: string;
   email: string;
   orgId: string;
   orgName: string;
@@ -11,7 +12,7 @@ export interface SessionPayload {
 }
 
 export const SESSION_COOKIE_NAME = "voidlock_session";
-export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
+export const SESSION_TTL_SECONDS = 60 * 60 * 8;
 
 function getJwtSecretKey(): Uint8Array {
   const secret = process.env.JWT_SECRET;
@@ -24,6 +25,7 @@ export async function signSessionToken(
   payload: SessionPayload,
 ): Promise<string> {
   return new SignJWT({
+    sid: payload.sid,
     email: payload.email,
     orgId: payload.orgId,
     orgName: payload.orgName,
@@ -44,6 +46,7 @@ export async function verifySessionToken(
       algorithms: ["HS256"],
     });
     if (
+      typeof payload.sid !== "string" ||
       typeof payload.sub !== "string" ||
       typeof payload.email !== "string" ||
       typeof payload.orgId !== "string" ||
@@ -56,6 +59,7 @@ export async function verifySessionToken(
     }
     return {
       sub: payload.sub,
+      sid: payload.sid,
       email: payload.email,
       orgId: payload.orgId,
       orgName: payload.orgName,

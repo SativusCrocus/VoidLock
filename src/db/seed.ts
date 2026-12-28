@@ -50,7 +50,7 @@ async function seed() {
     },
     {
       id: "30000000-0000-4000-8000-000000000001",
-      name: "Northern Sanctuary Refuges",
+      name: "Northbank Lodgings",
       role: "PROVIDER" as const,
       contactEmail: "referrals@example.invalid",
       contactPhone: "0161 496 0301",
@@ -224,6 +224,21 @@ async function seed() {
     ]);
   }
 
+  await pool.query(
+    "UPDATE inventory SET verified_at=now() WHERE provider_org_id IN ($1,$2)",
+    [
+      "30000000-0000-4000-8000-000000000001",
+      "30000000-0000-4000-8000-000000000002",
+    ],
+  );
+  await pool.query(
+    "INSERT INTO partners(agency_id,provider_id,status) SELECT $1,id,'ACTIVE' FROM organizations WHERE id IN ($2,$3) ON CONFLICT DO NOTHING",
+    [
+      "20000000-0000-4000-8000-000000000001",
+      "30000000-0000-4000-8000-000000000001",
+      "30000000-0000-4000-8000-000000000002",
+    ],
+  );
   const orgCount = (await db.select().from(organizations)).length;
   const userCount = (await db.select().from(users)).length;
   const listingCount = (await db.select().from(inventory)).length;

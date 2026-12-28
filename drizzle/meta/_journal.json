@@ -15,6 +15,13 @@
       "when": 1798489943109,
       "tag": "0001_council_guarantees",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798492750811,
+      "tag": "0002_private_network",
+      "breakpoints": true
     }
   ]
 }

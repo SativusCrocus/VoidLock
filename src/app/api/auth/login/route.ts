@@ -3,11 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, pool } from "@/db";
 import { organizations, users } from "@/db/schema";
 import { verifyPassword } from "@/lib/password";
-import {
-  roleHomePath,
-  setSessionCookie,
-  signSessionToken,
-} from "@/lib/session";
+import { beginMfa } from "@/lib/mfa";
 import { loginSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -55,6 +51,11 @@ export async function POST(request: Request) {
       record?.passwordHash ?? "scrypt$dummy$" + "00".repeat(64),
     );
     if (!record || !valid) {
+      if (record)
+        await pool.query(
+          "insert into events(kind,subject) values('login.denied',$1)",
+          [record.userId],
+        );
       return NextResponse.json(
         { error: "Invalid credentials" },
         { status: 401 },
@@ -68,21 +69,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const token = await signSessionToken({
-      sub: record.userId,
-      email: record.email,
-      orgId: record.orgId,
-      orgName: record.orgName,
-      role: record.role,
-    });
-
-    await setSessionCookie(token);
-
-    return NextResponse.json({
-      role: record.role,
-      orgName: record.orgName,
-      redirectTo: roleHomePath(record.role),
-    });
+    return await beginMfa(record.userId, record.email);
   } catch (err) {
     console.error("Login error:");
     return NextResponse.json(

@@ -1,3 +1,4 @@
+import { Workspace } from "@/components/Workspace";
 import { redirect } from "next/navigation";
 import { ProviderDashboard } from "@/components/ProviderDashboard";
 import { TopBar } from "@/components/TopBar";
@@ -16,7 +17,9 @@ export default async function ProviderPage() {
         role={session.role}
         email={session.email}
       />
-      <ProviderDashboard />
+      <Workspace role={session.role}>
+        <ProviderDashboard />
+      </Workspace>
     </div>
   );
 }

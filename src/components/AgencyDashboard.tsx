@@ -80,7 +80,7 @@ export function AgencyDashboard() {
   const [lockingListing, setLockingListing] = useState<AnonymizedResult | null>(
     null,
   );
-  const [caseRef, setCaseRef] = useState("");
+  const [requestId, setRequestId] = useState("");
   const [locking, setLocking] = useState(false);
 
   const generation = useRef(0);
@@ -151,7 +151,11 @@ export function AgencyDashboard() {
   }, [payload]);
   const loadHolds = useCallback(async () => {
     const res = await fetch("/api/agency/holds", { cache: "no-store" });
-    if (!res.ok) return;
+    if (!res.ok) {
+      setHolds([]);
+      if (res.status === 401 || res.status === 403) location.replace("/login");
+      return;
+    }
     const data = await res.json();
     setHolds(data.holds ?? []);
   }, []);
@@ -184,7 +188,7 @@ export function AgencyDashboard() {
         body: JSON.stringify({
           inventoryId: lockingListing.id,
           filters: payload,
-          externalCaseRef: caseRef.trim(),
+          requestId,
         }),
       });
       const data = await res.json();
@@ -200,7 +204,7 @@ export function AgencyDashboard() {
       return;
     }
     setLockingListing(null);
-    setCaseRef("");
+    setRequestId(crypto.randomUUID());
     await Promise.all([runSearch(), loadHolds()]);
   }
 
@@ -476,7 +480,7 @@ export function AgencyDashboard() {
                           type="button"
                           onClick={() => {
                             setLockingListing(item);
-                            setCaseRef("");
+                            setRequestId(crypto.randomUUID());
                           }}
                           className="rounded bg-sky-400 px-3 py-1.5 font-mono text-xs font-bold text-neutral-950 hover:bg-sky-300"
                         >
@@ -542,7 +546,9 @@ export function AgencyDashboard() {
                       )}
                       {h.status === "CONFIRMED" && (
                         <span className="rounded border border-emerald-600 bg-emerald-950 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-300">
-                          CONFIRMED — COMPLETE OFFLINE
+                          {h.providerContactEmail
+                            ? "CONFIRMED — COMPLETE OFFLINE"
+                            : "CONFIRMED — CONTACT RESTRICTED"}
                         </span>
                       )}
                       {(h.status === "EXPIRED" || h.status === "RELEASED") && (
@@ -572,7 +578,7 @@ export function AgencyDashboard() {
         </section>
       </div>
 
-      {/* Atomic Lock Modal (Prompts for opaque external_case_ref only) */}
+      {/* Atomic Lock Modal (Server-generated reference only) */}
       {lockingListing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <div className="w-full max-w-md rounded border border-neutral-700 bg-neutral-900 p-6">
@@ -581,10 +587,9 @@ export function AgencyDashboard() {
               {lockingListing.tier})
             </h3>
             <p className="mt-1 text-xs text-neutral-400">
-              Enter your internal opaque case reference only.{" "}
-              <strong className="text-red-300">
-                Never enter tenant names, emails, phone numbers, or DOBs.
-              </strong>
+              VoidLock generates a private reference. Save it in your agency’s
+              case system. Check your existing holds before reserving another
+              unit.
             </p>
 
             {error && (
@@ -593,23 +598,6 @@ export function AgencyDashboard() {
               </p>
             )}
             <form onSubmit={handleConfirmLock} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase text-neutral-300">
-                  External Case Ref
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  minLength={6}
-                  maxLength={64}
-                  placeholder="e.g. MCR-2026-0842"
-                  value={caseRef}
-                  onChange={(e) => setCaseRef(e.target.value)}
-                  className="mt-1 w-full rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-white focus:border-white focus:outline-none"
-                />
-              </div>
-
               <div className="flex justify-end gap-2">
                 <button
                   type="button"

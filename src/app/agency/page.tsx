@@ -1,3 +1,4 @@
+import { Workspace } from "@/components/Workspace";
 import { redirect } from "next/navigation";
 import { AgencyDashboard } from "@/components/AgencyDashboard";
 import { TopBar } from "@/components/TopBar";
@@ -16,7 +17,9 @@ export default async function AgencyPage() {
         role={session.role}
         email={session.email}
       />
-      <AgencyDashboard />
+      <Workspace role={session.role}>
+        <AgencyDashboard />
+      </Workspace>
     </div>
   );
 }

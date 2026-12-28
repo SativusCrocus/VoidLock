@@ -3,11 +3,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { organizations, users } from "@/db/schema";
 import { hashInviteToken, hashPassword } from "@/lib/password";
-import {
-  roleHomePath,
-  setSessionCookie,
-  signSessionToken,
-} from "@/lib/session";
+import { beginMfa } from "@/lib/mfa";
 import { redeemInviteSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -22,7 +18,7 @@ export async function POST(request: Request) {
     }
 
     const { token, email, password } = parsed.data;
-    const tokenHash = hashInviteToken(token);
+    const tokenHash = hashInviteToken(token + ":" + email);
 
     const result = await db.transaction(async (tx) => {
       // Atomically consume the one-time invite token
@@ -82,24 +78,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const jwt = await signSessionToken({
-      sub: result.user.id,
-      email: result.user.email,
-      orgId: result.org.id,
-      orgName: result.org.name,
-      role: result.org.role,
-    });
-
-    await setSessionCookie(jwt);
-
-    return NextResponse.json(
-      {
-        role: result.org.role,
-        orgName: result.org.name,
-        redirectTo: roleHomePath(result.org.role),
-      },
-      { status: 201 },
-    );
+    return await beginMfa(result.user.id, result.user.email, 201);
   } catch (err) {
     if (err instanceof Error && err.message === "EMAIL_EXISTS") {
       return NextResponse.json(

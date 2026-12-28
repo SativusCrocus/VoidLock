@@ -43,6 +43,7 @@ const rows = [
 ];
 let provider = false,
   hold = null,
+  reference = "",
   expires = 0,
   status = "";
 const view = $("article"),
@@ -75,7 +76,7 @@ function render() {
       " per night</b><h2>" +
       status +
       (active ? '　<span id="clock"></span>' : "") +
-      "</h2>Case reference　 /　 VL-8042" +
+      "</h2>" + (provider ? "Incoming hold" : "Placement reference　 /　 " + reference) +
       (active
         ? (provider
             ? '<p>Confirm to share the provider switchboard with the requesting agency.</p><button class="primary" id="confirm">Confirm placement</button>'
@@ -169,6 +170,7 @@ $("#desk").onclick = (e) => {
   if (t.tagName !== "BUTTON" || t.id === "walk") return;
   if (t.dataset.id !== undefined) {
     hold = rows[Number(t.dataset.id)];
+    reference = "VL-" + crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase();
     expires = Date.now() + 1800000;
     status = "Held";
   }

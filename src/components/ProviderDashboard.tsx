@@ -11,6 +11,7 @@ interface ProviderListing {
   availableUnits: number;
   ratePence: number;
   ratePeriod: "NIGHTLY" | "MONTHLY";
+  verifiedAt: string | null;
   acceptsLha: boolean;
   acceptsCouncilGuarantee: boolean;
   requiresCouncilGuarantee: boolean;
@@ -21,7 +22,7 @@ interface ProviderListing {
 interface IncomingHold {
   id: string;
   inventoryId: string;
-  externalCaseRef: string;
+
   status: "HELD" | "CONFIRMED" | "EXPIRED" | "RELEASED";
   expiresAt: string;
   createdAt: string;
@@ -218,7 +219,7 @@ export function ProviderDashboard() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm font-bold text-white">
-                      {h.externalCaseRef}
+                      {h.id.slice(0, 8)}
                     </span>
                     <span className="rounded bg-neutral-800 px-2 py-0.5 font-mono text-xs text-neutral-200">
                       {h.postcodeDistrict} · {h.tier}
@@ -262,7 +263,7 @@ export function ProviderDashboard() {
       <section className="rounded border border-neutral-800 bg-neutral-900">
         <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-3">
           <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-white">
-            Live Void Inventory ({listings.length})
+            Inventory ({listings.length})
           </h2>
           <button
             type="button"
@@ -294,8 +295,7 @@ export function ProviderDashboard() {
               ) : listings.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-neutral-500">
-                    No listings yet. Click &quot;+ Add Listing&quot; to publish
-                    voids.
+                    Add a listing to your organisation’s inventory.
                   </td>
                 </tr>
               ) : (
@@ -303,6 +303,12 @@ export function ProviderDashboard() {
                   <tr key={item.id} className="hover:bg-neutral-800/30">
                     <td className="px-4 py-3 font-mono text-sm font-bold text-white">
                       {item.postcodeDistrict}
+                      <p className="text-xs text-neutral-400">
+                        {item.verifiedAt &&
+                        new Date(item.verifiedAt).getTime() + 86400000 > nowMs
+                          ? "Verified"
+                          : "Hidden · verify in My inventory"}
+                      </p>
                     </td>
                     <td className="px-4 py-3 font-mono text-neutral-200">
                       {item.tier}
@@ -395,7 +401,7 @@ export function ProviderDashboard() {
                 className="flex items-center justify-between px-5 py-2.5 text-neutral-400"
               >
                 <span className="font-mono text-neutral-200">
-                  {h.externalCaseRef} · {h.postcodeDistrict} ({h.agencyName})
+                  {h.id.slice(0, 8)} · {h.postcodeDistrict} ({h.agencyName})
                 </span>
                 <span className="font-mono font-bold">{h.status}</span>
               </div>

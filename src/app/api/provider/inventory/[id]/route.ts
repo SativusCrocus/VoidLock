@@ -25,6 +25,7 @@ export async function PATCH(
 
     const updated = await adjustProviderUnits(db, {
       inventoryId: (await context.params).id,
+      actor: session.sub,
       providerOrgId: session.orgId,
       delta: parsed.data.delta,
     });
