@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://voidlock-rho.vercel.app/sitemap.xml
