@@ -116,3 +116,9 @@ docker run -d --name voidlock --restart unless-stopped \
 Terminate HTTPS at a reverse proxy. Configure a trusted scheduler to call `GET /api/cron/expire-holds` every five minutes with the CRON_SECRET as a bearer token. Check the response and alert on failures. Root vercel.json describes the schedule for a compatible separate Next.js project. Searches and hold actions also check expiry. Never run the development seed against a live database.
 
 Keep the previous image and a tested database backup. Roll back the application only with a compatible schema. Restore into a separate database and reconcile outstanding holds before switching traffic if data recovery is required.
+
+## Before onboarding
+
+Use the [local stock check](https://voidlock-rho.vercel.app/#inventory) for the unquoted CSV template. It reports aggregate counts from the chosen file. It cannot establish live availability or submit a hold. Recheck stock in the private desk. Use only district-level data and keep all case details separate.
+
+An administrator must independently verify the partner and recipient, record that check in the agency register and explicitly confirm it when creating the organisation. The API requires an affirmative verification field. This is a human attestation. Run `node --import tsx scripts/check-import.mjs` for CSV and attestation checks.

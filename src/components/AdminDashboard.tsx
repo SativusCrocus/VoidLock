@@ -44,6 +44,7 @@ export function AdminDashboard() {
   const [role, setRole] = useState<"AGENCY" | "PROVIDER">("AGENCY");
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  const [verified, setVerified] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // Generated invite banner
@@ -74,6 +75,7 @@ export function AdminDashboard() {
 
   async function handleCreateOrg(e: FormEvent) {
     e.preventDefault();
+    if (!verified) return;
     setCreating(true);
     setError(null);
 
@@ -85,7 +87,7 @@ export function AdminDashboard() {
         role,
         contactEmail,
         contactPhone,
-        verified: true,
+        verified,
       }),
     });
     const data = await res.json();
@@ -96,6 +98,7 @@ export function AdminDashboard() {
       return;
     }
 
+    setVerified(false);
     setName("");
     setContactEmail("");
     setContactPhone("");
@@ -182,12 +185,18 @@ export function AdminDashboard() {
             required
             placeholder="Organization Name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setVerified(false);
+              setName(e.target.value);
+            }}
             className="rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white focus:border-white focus:outline-none"
           />
           <select
             value={role}
-            onChange={(e) => setRole(e.target.value as "AGENCY" | "PROVIDER")}
+            onChange={(e) => {
+              setVerified(false);
+              setRole(e.target.value as "AGENCY" | "PROVIDER");
+            }}
             className="rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white focus:border-white focus:outline-none"
           >
             <option value="AGENCY">AGENCY (Council / Charity)</option>
@@ -198,7 +207,10 @@ export function AdminDashboard() {
             required
             placeholder="Contact Email"
             value={contactEmail}
-            onChange={(e) => setContactEmail(e.target.value)}
+            onChange={(e) => {
+              setVerified(false);
+              setContactEmail(e.target.value);
+            }}
             className="rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white focus:border-white focus:outline-none"
           />
           <input
@@ -206,12 +218,25 @@ export function AdminDashboard() {
             required
             placeholder="Contact Phone"
             value={contactPhone}
-            onChange={(e) => setContactPhone(e.target.value)}
+            onChange={(e) => {
+              setVerified(false);
+              setContactPhone(e.target.value);
+            }}
             className="rounded border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white focus:border-white focus:outline-none"
           />
+          <label className="col-span-full text-sm text-neutral-200">
+            <input
+              type="checkbox"
+              checked={verified}
+              required
+              onChange={(e) => setVerified(e.target.checked)}
+            />{" "}
+            I checked this organisation and the recipient’s authority using an
+            independent contact. The check is recorded in our private register.
+          </label>
           <button
             type="submit"
-            disabled={creating}
+            disabled={creating || !verified}
             className="rounded bg-white px-4 py-2 text-sm font-bold text-neutral-950 hover:bg-neutral-200 disabled:opacity-50"
           >
             {creating ? "Creating..." : "Create Verified Org"}

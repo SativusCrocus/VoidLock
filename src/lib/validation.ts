@@ -32,7 +32,7 @@ export const createOrgSchema = z.object({
   role: z.enum(["AGENCY", "PROVIDER"]),
   contactEmail: z.string().trim().toLowerCase().email(),
   contactPhone: z.string().trim().min(7).max(30),
-  verified: z.boolean().default(true),
+  verified: z.literal(true),
 });
 
 export const inventoryConstraintsSchema = z.object({

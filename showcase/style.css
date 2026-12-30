@@ -437,3 +437,8 @@ aside input {
 .operations h3 {font:normal 32px/1.08 I,serif;margin:24px 0 12px}
 .operations p {margin:0;color:#605f6b;line-height:1.6}
 .ticket {overflow-wrap:anywhere}
+
+.stock-check{background:white;border:1px solid #d8d5cc;border-radius:16px;padding:clamp(16px,3vw,36px);margin-block:24px}
+.stock-check input{display:block;max-width:100%;margin:14px 0}
+.stock-check a{text-decoration:underline}
+.stock-check #stockResult:not(:empty){padding:1em;background:#f0eee6;font-weight:bold}

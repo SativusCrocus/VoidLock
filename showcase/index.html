@@ -8,6 +8,7 @@
 <meta property="og:description" content="Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details, addresses or safeguarding information."><meta property="og:url" content="https://voidlock-rho.vercel.app/">
 <meta property="og:image" content="https://voidlock-rho.vercel.app/preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://voidlock-rho.vercel.app/" /><link rel="stylesheet" href="/pilot.css"><meta name="description" content="Search approved UK housing voids by LHA, rate, access, and excluded districts, then hold a unit for 30 minutes. Invite-only B2B pilot." /><link rel="icon" href="mark.svg" /><link rel="stylesheet" href="style.css" />
+  <script type="module" src="inventory.mjs"></script>
   <script defer src="desk.js"></script>
   <script type="application/ld+json">
 {
@@ -158,6 +159,16 @@
     <section id="network">
       <small>PRIVATE WORKSPACE　 /　 OPERATIONS</small>
       <h2>Start with your own stock</h2>
+      <div class="stock-check" id="inventory">
+        <small>LOCAL FILE CHECK</small>
+        <h3>Check a stock sheet before import</h3>
+        <p>Use outward districts only. Leave out names, full postcodes, addresses and case details. Choose a plain CSV with up to 80 rows and 14,000 bytes. Use unquoted fields.</p>
+        <p><a download href="inventory.csv">Download the example CSV</a> · Replace the example row with your own figures.</p>
+        <label>Check CSV on this device <input id="stockFile" type="file" accept=".csv,text/csv"></label>
+        <button type="button" id="stockClear">Clear</button>
+        <p role="status" id="stockResult"></p>
+        <p>The file stays in this tab. This check cannot publish listings or reserve units. Import separately in your private workspace.</p>
+      </div>
       <div class="operations">
         <div><small>01　 MY INVENTORY</small><h3>Keep availability current</h3>
           <p>Preview a CSV and import your units. Verify stock daily. Listings drop out of search after 24 hours without an update.</p></div>
