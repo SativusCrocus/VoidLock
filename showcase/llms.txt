@@ -10,7 +10,7 @@ Updated: 2026-12-30
 UK local authority housing options teams, homelessness placement officers, and approved accommodation providers.
 
 ## Privacy & Security Model
-Public demo runs 100% locally with CSP connect-src 'none'. Private workspace keeps resident PII in the agency's own case system.
+Public demo runs locally with CSP connect-src 'none'. Private workspace keeps resident PII in the agency's own case system.
 
 ## Pricing & Commercial Offer
 - Offer: Housing team software pilot
