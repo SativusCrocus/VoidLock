@@ -1,0 +1,28 @@
+# VoidLock
+
+> Search approved UK housing voids by LHA, rate, access, and excluded districts, then hold a unit for 30 minutes. Invite-only B2B pilot.
+
+Canonical URL: https://voidlock-rho.vercel.app/
+Category: BusinessApplication
+Updated: 2026-12-30
+
+## Who It Is For
+UK local authority housing options teams, homelessness placement officers, and approved accommodation providers.
+
+## Privacy & Security Model
+Public demo runs 100% locally with CSP connect-src 'none'. Private workspace keeps resident PII in the agency's own case system.
+
+## Pricing & Commercial Offer
+- Offer: Housing team software pilot
+- Details: Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details or safeguarding records.
+- Enquiry: https://sativuscrocus-os.vercel.app/?product=voidlock#contact
+
+## Canonical Pages & Guides
+- Homepage: https://voidlock-rho.vercel.app/
+- UK housing void 30-minute hold workflow: https://voidlock-rho.vercel.app/guides/uk-housing-void-placement-30-minute-holds/
+
+## Related Portfolio Tools
+- Portfolio Hub: https://sativuscrocus-os.vercel.app/
+
+## Limits & Disclaimer
+Outputs are operational software checks and scenario models. They do not constitute formal legal, tax, accounting, or regulated financial advice.

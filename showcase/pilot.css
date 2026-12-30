@@ -1,1 +1,12 @@
 .pilot-invite{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;width:min(94%,1120px);margin:26px auto;padding:clamp(16px,3vw,32px);border-radius:18px;background:#343260;color:white;text-align:left;font:400 15px/1.55 system-ui,sans-serif;letter-spacing:normal;text-transform:none}.pilot-invite>div{flex:1 1 320px;min-width:0}.pilot-invite strong{display:block;font:650 21px/1.3 system-ui,sans-serif;margin-bottom:6px;color:white}.pilot-invite a,.pilot-invite a:hover{display:inline-block;background:white;color:#343260;text-decoration:none;font:650 15px/1.4 system-ui,sans-serif;padding:13px 18px;border-radius:10px}.pilot-invite a:focus-visible{outline:3px solid gold;outline-offset:4px}.pilot-invite a:hover{text-decoration:underline}.pilot-invite .pilot-help{flex-basis:100%;font:400 14px/1.5 system-ui,sans-serif;color:white}
+
+.seo-meta-band{box-sizing:border-box;width:min(94%,1120px);margin:18px auto 26px;padding:16px 20px;border-radius:14px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.04);color:inherit;font:400 14px/1.55 system-ui,sans-serif;text-align:left}
+.seo-meta-band h2{margin:0 0 8px;font:650 17px/1.3 system-ui,sans-serif}
+.seo-meta-band h3{margin:12px 0 4px;font:650 14.5px/1.35 system-ui,sans-serif}
+.seo-meta-band p{margin:0 0 10px}
+.seo-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(148,163,184,.3);font-size:13.5px}
+.seo-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.proof-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:min(94%,1120px);margin:14px auto;padding:12px 16px;border-radius:12px;border:1px solid rgba(148,163,184,.35);font:400 13.5px/1.4 system-ui,sans-serif}
+.proof-bar button{cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font:600 13px/1.2 system-ui,sans-serif}
+.proof-bar button:hover{opacity:.85}
+.proof-status{font-size:12.5px;opacity:.85}

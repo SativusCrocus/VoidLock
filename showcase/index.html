@@ -3,19 +3,77 @@
   <head><meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>VoidLock • Housing placement desk</title>
+  /><title>VoidLock: UK Housing Void &amp; Placement Router</title>
 <meta property="og:type" content="website"><meta property="og:title" content="VoidLock · Try a 30-minute housing hold">
 <meta property="og:description" content="Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details, addresses or safeguarding information."><meta property="og:url" content="https://voidlock-rho.vercel.app/">
 <meta property="og:image" content="https://voidlock-rho.vercel.app/preview.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://voidlock-rho.vercel.app/"><link rel="stylesheet" href="/pilot.css"><meta name="description" content="Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details, addresses or safeguarding information."><link rel="icon" href="mark.svg" /><link rel="stylesheet" href="style.css" />
+<link rel="canonical" href="https://voidlock-rho.vercel.app/" /><link rel="stylesheet" href="/pilot.css"><meta name="description" content="Search approved UK housing voids by LHA, rate, access, and excluded districts, then hold a unit for 30 minutes. Invite-only B2B pilot." /><link rel="icon" href="mark.svg" /><link rel="stylesheet" href="style.css" />
   <script defer src="desk.js"></script>
-  </head><body><header>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://voidlock-rho.vercel.app/#software",
+      "name": "VoidLock",
+      "url": "https://voidlock-rho.vercel.app/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web Browser",
+      "inLanguage": "en-GB",
+      "description": "Search approved UK housing voids by LHA, rate, access, and excluded districts, then hold a unit for 30 minutes. Invite-only B2B pilot.",
+      "offers": {
+        "@type": "Offer",
+        "name": "Housing team software pilot",
+        "priceCurrency": "GBP",
+        "description": "Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details or safeguarding records.",
+        "url": "https://voidlock-rho.vercel.app/#pilot",
+        "availability": "https://schema.org/InStock",
+        "priceSpecification": {
+          "@type": "PriceSpecification",
+          "priceCurrency": "GBP",
+          "description": "Scoped quote in GBP"
+        }
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://voidlock-rho.vercel.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does VoidLock store resident names or safeguarding information?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. VoidLock tracks unit availability and issues opaque placement references while resident PII stays inside your authority's case management system."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when a 30-minute placement hold expires?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Unconfirmed holds expire automatically after 30 minutes and restore unit capacity to the search pool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is VoidLock bundled into accommodation nightly rates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. VoidLock is B2B placement routing software quoted separately from accommodation rates."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head><body><header>
     <nav>
       <a class="brand" href="./"><img src="mark.svg" alt="" />VoidLock</a
       ><a href="#desk">Placement desk</a><a href="#flow">Architecture</a
-      ><a class="right" href="https://github.com/SativusCrocus/VoidLock"
-        >GitHub ↗</a
-      >
+      ><a class="right" href="#pilot">Request a pilot</a>
     </nav>
   </header>
   <main>
@@ -127,7 +185,8 @@
         </p>
       </details>
     </section>
-    <div class="pilot-invite" id="pilot"><div><strong>Housing team software pilot</strong>Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details, addresses or safeguarding information.</div><a href="https://sativuscrocus-os.vercel.app/#contact">Discuss a housing pilot ↗</a><span class="pilot-help">Opens the portfolio contact section. Mention VoidLock in your enquiry.</span></div><footer>
+    <div class="pilot-invite" id="pilot"><div><strong>Housing team software pilot</strong>Test a fictional placement with your team. Request a software quote separately from accommodation rates. Never email case details, addresses or safeguarding information.</div><a href="https://sativuscrocus-os.vercel.app/?product=voidlock#contact">Discuss a housing pilot ↗</a><span class="pilot-help">Opens the portfolio contact section. Mention VoidLock in your enquiry.</span></div>
+<section class="seo-meta-band" id="seo-overview" aria-label="Guides, FAQ and privacy"><h2>VoidLock · Frequently asked questions</h2><h3>Does VoidLock store resident names or safeguarding information?</h3><p>No. VoidLock tracks unit availability and issues opaque placement references while resident PII stays inside your authority&#x27;s case management system.</p><h3>What happens when a 30-minute placement hold expires?</h3><p>Unconfirmed holds expire automatically after 30 minutes and restore unit capacity to the search pool.</p><h3>Is VoidLock bundled into accommodation nightly rates?</h3><p>No. VoidLock is B2B placement routing software quoted separately from accommodation rates.</p><p><strong>Privacy &amp; limits:</strong> Public demo runs 100% locally with CSP connect-src &#x27;none&#x27;. Private workspace keeps resident PII in the agency&#x27;s own case system. Outputs are operational checks and scenario models, not formal legal, tax, accounting, or regulated financial advice.</p><nav class="seo-links" aria-label="Guides and related tools"><a href="/guides/uk-housing-void-placement-30-minute-holds/">UK housing void 30-minute hold workflow</a><a href="https://sativuscrocus-os.vercel.app/">Portfolio Hub</a><a href="/llms.txt">llms.txt</a></nav></section><footer>
       VoidLock　 /　 Housing placement tools <a href="#">Back to top ↑</a>
     </footer>
   </main>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UK Housing Void 30-Minute Hold Workflow | VoidLock</title>
+  <meta name="description" content="Replace stale UK temporary accommodation spreadsheets with 24-hour verified stock, district exclusions, and 30-minute holds without resident PII." />
+  <link rel="canonical" href="https://voidlock-rho.vercel.app/guides/uk-housing-void-placement-30-minute-holds/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="VoidLock" />
+  <meta property="og:title" content="UK Housing Void 30-Minute Hold Workflow | VoidLock" />
+  <meta property="og:description" content="Replace stale UK temporary accommodation spreadsheets with 24-hour verified stock, district exclusions, and 30-minute holds without resident PII." />
+  <meta property="og:url" content="https://voidlock-rho.vercel.app/guides/uk-housing-void-placement-30-minute-holds/" />
+  <meta property="og:image" content="https://voidlock-rho.vercel.app/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="UK Housing Void 30-Minute Hold Workflow | VoidLock" />
+  <meta name="twitter:description" content="Replace stale UK temporary accommodation spreadsheets with 24-hour verified stock, district exclusions, and 30-minute holds without resident PII." />
+  <meta name="twitter:image" content="https://voidlock-rho.vercel.app/preview.png" />
+  <link rel="stylesheet" href="/guides/guide.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Replacing shared housing spreadsheets with 30-minute placement holds",
+      "description": "Replace stale UK temporary accommodation spreadsheets with 24-hour verified stock, district exclusions, and 30-minute holds without resident PII.",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "inLanguage": "en-GB",
+      "mainEntityOfPage": "https://voidlock-rho.vercel.app/guides/uk-housing-void-placement-30-minute-holds/",
+      "author": {
+        "@type": "Organization",
+        "name": "VoidLock"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "VoidLock"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does VoidLock store homeless applicants' names, addresses, or safeguarding notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. VoidLock filters unit availability and issues an opaque placement reference while the housing authority keeps personal and safeguarding records solely inside its own case system."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the 30-minute hold stop rooms from getting locked indefinitely?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If a provider does not confirm the hold within 30 minutes, the hold expires automatically and the unit returns to the available search pool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is VoidLock paid out of nightly accommodation rates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. VoidLock is B2B placement routing software quoted separately from accommodation nightly rates."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="/">VoidLock</a>
+      <nav class="nav" aria-label="Guide navigation">
+        <a href="/">Interactive sample</a>
+        <a href="/#pilot">Housing team software pilot</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="eyebrow">UK Temporary Accommodation Operations</p>
+    <h1>Replacing shared housing spreadsheets with 30-minute placement holds</h1>
+
+    <section class="answer-box" aria-label="Direct answer">
+      <p><strong>Direct answer:</strong> UK council housing options teams waste hours phoning providers over rooms that were let two days earlier or cannot meet district-exclusion, LHA, or accessibility requirements. Routing searches against 24-hour freshness-checked stock and placing a time-boxed 30-minute exclusive hold eliminates double-booking while keeping all resident personal and safeguarding details strictly inside the council&#x27;s own case management system.</p>
+    </section>
+
+    <h2>Why UK homelessness placement desks stall at 4pm</h2>
+    <p>Under the Housing Act 1996, the Homelessness Reduction Act 2017, and the GOV.UK Homelessness Code of Guidance for Local Authorities, council officers must secure suitable temporary accommodation rapidly while accounting for location safety, school and healthcare continuity, disability access, and minimum legal property standards (including freedom from Category 1 hazards under the Housing Health and Safety Rating System, HHSRS, and statutory hazard timelines introduced under Awaab's Law for social landlords).</p>
+    <p>In day-to-day operations, placement desks still depend on morning email blasts and shared spreadsheets from private and supported accommodation providers. By mid-afternoon, half the spreadsheet rows are stale, two officers from neighbouring boroughs chase the same room simultaneously, and sensitive case notes risk leaking into informal provider emails.</p>
+
+    <h2>Spreadsheet void lists vs VoidLock 30-minute placement holds</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Placement step</th>
+            <th>Email &amp; spreadsheet void list</th>
+            <th>VoidLock invite-only placement desk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Stock freshness</td>
+            <td>Units remain listed days after occupation</td>
+            <td>Listings expire from search after 24 hours without daily provider verification</td>
+          </tr>
+          <tr>
+            <td>Suitability filtering</td>
+            <td>Manual phone checks for exclusions, single-sex rules, and LHA</td>
+            <td>Structured filters: nightly cap, excluded districts, single-sex policy, LHA, council guarantee, wheelchair access, pets</td>
+          </tr>
+          <tr>
+            <td>Double-booking prevention</td>
+            <td>Two officers promise the same room to different households</td>
+            <td>Exclusive 30-minute hold; unconfirmed holds release automatically back to capacity</td>
+          </tr>
+          <tr>
+            <td>Resident PII &amp; safeguarding</td>
+            <td>Names and risk summaries frequently emailed to multiple providers</td>
+            <td>Opaque placement reference only; resident PII stays in the agency's own case system</td>
+          </tr>
+          <tr>
+            <td>Provider reliability</td>
+            <td>Anecdotal memory of who replies slowly</td>
+            <td>30-day ledger of confirmed, expired, and released holds plus average confirmation speed</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Testing the workflow with fictional placement data</h2>
+    <p>VoidLock's public placement desk runs 100% locally in your browser under Content-Security-Policy <code>connect-src 'none'</code> using fictional units and postcode districts. Housing leads can test Agency and Provider tabs side by side without reserving any real room, then request an invite-only B2B software pilot quote kept completely separate from accommodation nightly rates.</p>
+
+    <h2>Frequently asked questions</h2>
+    <article class="faq-item"><h3>Does VoidLock store homeless applicants&#x27; names, addresses, or safeguarding notes?</h3><p>No. VoidLock filters unit availability and issues an opaque placement reference while the housing authority keeps personal and safeguarding records solely inside its own case system.</p></article>
+    <article class="faq-item"><h3>How does the 30-minute hold stop rooms from getting locked indefinitely?</h3><p>If a provider does not confirm the hold within 30 minutes, the hold expires automatically and the unit returns to the available search pool.</p></article>
+    <article class="faq-item"><h3>Is VoidLock paid out of nightly accommodation rates?</h3><p>No. VoidLock is B2B placement routing software quoted separately from accommodation nightly rates.</p></article>
+
+    <section class="cta-box" aria-label="Next step">
+      <h2>Test the 30-minute hold desk or request an invite-only pilot</h2>
+      <p>Run a fictional UK housing search and 30-minute hold in VoidLock locally in your browser, then discuss a separate B2B software pilot for your housing team.</p>
+      <div class="cta-actions">
+        <a class="btn" href="/">Try the local placement demo</a>
+        <a class="btn btn-secondary" href="https://sativuscrocus-os.vercel.app/?product=voidlock#contact">Discuss a housing software pilot</a>
+      </div>
+    </section>
+
+    <h2>Primary regulatory and technical sources</h2>
+    <ul class="citations">
+      <li>GOV.UK Homelessness Code of Guidance for Local Authorities (Housing Act 1996 &amp; Homelessness Reduction Act 2017) (2025-2026): <a href="https://www.gov.uk/guidance/homelessness-code-of-guidance-for-local-authorities" rel="noopener noreferrer">https://www.gov.uk/guidance/homelessness-code-of-guidance-for-local-authorities</a></li>
+      <li>GOV.UK Housing Health and Safety Rating System (HHSRS) Guidance (2025-2026): <a href="https://www.gov.uk/government/publications/housing-health-and-safety-rating-system-guidance-for-landlords-and-property-related-professionals" rel="noopener noreferrer">https://www.gov.uk/government/publications/housing-health-and-safety-rating-system-guidance-for-landlords-and-property-related-professionals</a></li>
+      <li>GOV.UK Awaab&#x27;s Law Guidance (Hazards in Social Housing Regulations) (2025-2026): <a href="https://www.gov.uk/government/collections/awaabs-law-guidance-for-social-landlords" rel="noopener noreferrer">https://www.gov.uk/government/collections/awaabs-law-guidance-for-social-landlords</a></li>
+    </ul>
+
+    <aside class="privacy-notice" aria-label="Privacy and limits">
+      <strong>Privacy and limits:</strong> VoidLock&#x27;s public demo runs locally in your browser with CSP connect-src &#x27;none&#x27;. Never email resident case details, addresses, or safeguarding records. VoidLock provides placement routing software only and does not provide legal housing-duty advice or accommodation brokerage.
+    </aside>
+
+    <nav class="cross-links" aria-label="Related portfolio tools">
+      <strong>Related tools:</strong>
+      <ul>
+      <li><a href="https://sativuscrocus-os.vercel.app/">Portfolio Hub</a></li>
+      </ul>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="bar">
+      <span>VoidLock · Updated 2026-12-30</span>
+      <a href="/">Back to VoidLock</a>
+    </div>
+  </footer>
+</body>
+</html>
